@@ -1,6 +1,6 @@
 {
   "fixture_id": "sample-001",
-  "schema_version": "0.1.0",
+  "schema_version": "1.0.0",
   "caller_id": "caller-0007",
   "note": "Pilot item. Carries one planted instance of each of the four classes so the pipeline can be exercised end to end before the full fixture is authored.",
   "sessions": [
