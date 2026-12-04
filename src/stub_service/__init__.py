@@ -1,4 +1,4 @@
-# 스텁 전사 서비스 패키지 (M3). 고정 계약 1.0.0으로 사내 시스템을 대체한다.
+# Stub Transcript Service package (M3). Replaces internal systems behind the frozen contract.
 from .service import (
     MalformedFixture,
     SCHEMA_VERSION,

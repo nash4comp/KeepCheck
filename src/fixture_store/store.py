@@ -1,4 +1,4 @@
-# 전사 픽스처만 읽고 레이블 경로 접근은 거부하는 픽스처 저장소 (M2).
+# Fixture Store (M2): serves transcripts and refuses every path inside the label store.
 """Fixture Store (M2).
 
 Loads synthetic transcripts for the pipeline. It must never load ground-truth

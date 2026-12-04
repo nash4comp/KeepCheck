@@ -1,4 +1,4 @@
-# 픽스처 저장소 테스트 (M2). 레이블 격리가 관행이 아니라 코드로 막히는지 검증한다.
+# Fixture Store tests (M2): label isolation must be enforced by code, not by convention.
 """Fixture Store tests (M2), guarding NFR-06."""
 
 import pytest

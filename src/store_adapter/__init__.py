@@ -1,4 +1,4 @@
-# 저장소 어댑터 패키지 (M7). 모든 영속 쓰기는 사본으로만 가고 삭제는 툼스톤이다.
+# Memory Store Adapter package (M7). Append-only original, writes to a copy, tombstone deletion.
 from .adapter import (
     MemoryItem,
     MemoryStoreAdapter,

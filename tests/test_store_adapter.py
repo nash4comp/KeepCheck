@@ -1,4 +1,4 @@
-# 저장소 어댑터 테스트 (M7). 원본 불변성, 툼스톤, 출처 기록을 검증한다.
+# Memory Store Adapter tests (M7): original immutability, tombstones and provenance.
 """Memory Store Adapter tests (M7), guarding NFR-03, NFR-04 and FR-07.
 
 Immutability is tested first on purpose. The whole safety argument rests on

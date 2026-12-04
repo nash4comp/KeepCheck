@@ -1,4 +1,4 @@
-# 원본은 추가 전용으로 두고 사본에만 쓰며 삭제를 툼스톤으로 남기는 저장소 어댑터 (M7).
+# Memory Store Adapter (M7): append-only original, copy-on-write writes, tombstone deletion.
 """Memory Store Adapter (M7).
 
 Implements FR-06 and FR-07. Only this module performs a durable write. No other

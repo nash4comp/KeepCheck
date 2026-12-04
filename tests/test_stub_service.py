@@ -1,4 +1,4 @@
-# 스텁 전사 서비스 테스트 (M3). 계약 1.0.0의 결정성과 정렬, 실패 동작을 검증한다.
+# Stub Transcript Service tests (M3): determinism, ordering and failure behavior of contract 1.0.0.
 """Stub Transcript Service tests (M3), guarding FR-01."""
 
 import json

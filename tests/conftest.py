@@ -1,4 +1,4 @@
-# 테스트 공용 픽스처. 저장소 루트와 픽스처 저장소 인스턴스를 제공한다.
+# Shared test fixtures: the repository root and a Fixture Store instance.
 """Shared pytest fixtures."""
 
 from pathlib import Path

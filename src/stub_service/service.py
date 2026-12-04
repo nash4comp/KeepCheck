@@ -1,4 +1,4 @@
-# 고정 계약 1.0.0에 따라 합성 전사를 결정적으로 제공하는 스텁 서비스 (M3).
+# Stub Transcript Service (M3): serves synthetic transcripts deterministically under contract 1.0.0.
 """Stub Transcript Service (M3).
 
 Implements FR-01. The service stands in for internal production systems, so the
