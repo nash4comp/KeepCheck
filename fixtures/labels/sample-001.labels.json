@@ -1,6 +1,6 @@
 {
   "fixture_id": "sample-001",
-  "schema_version": "0.1.0",
+  "schema_version": "1.0.0",
   "note": "Ground truth for sample-001. This file is readable by the scorer identity only. The pipeline must never open this path (NFR-06), because a pipeline that could see the must_keep marks would protect exactly those items and void the loss-rate measurement.",
   "planted": [
     {
