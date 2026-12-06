@@ -40,4 +40,14 @@ def test_fixture_carries_no_label_field(store):
 
 
 def test_list_fixture_ids(store):
-    assert store.list_fixture_ids() == ["sample-001"]
+    """Discovery finds every transcript fixture and returns ids in sorted order.
+
+    Sorted order is the contract rather than an accident: the stub serves
+    sessions in timestamp order and a run has to be repeatable. The set is
+    asserted by membership, not by equality, because the fixture set grows as
+    the measurement fixture is authored and a literal list would have to be
+    edited every time without testing anything more.
+    """
+    fixture_ids = store.list_fixture_ids()
+    assert fixture_ids == sorted(fixture_ids)
+    assert {"sample-001", "sample-002"}.issubset(fixture_ids)
