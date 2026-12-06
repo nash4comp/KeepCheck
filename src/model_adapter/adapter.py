@@ -21,6 +21,13 @@ reaching a durable write (B2).
 The adapter classifies. It never decides. What survives consolidation is
 settled by the pure functions in consolidator.rules, which take the labels
 produced here and resolve them against session timestamps.
+
+Three of the four keys carry that division. subject_key says what a claim is
+about, value keeps the wording as stated, and canonical_value says what the
+claim amounts to once phrasing is set aside. Two claims about the same subject
+are duplicates when their canonical values agree and a contradiction when they
+do not, so the rules can tell those cases apart by comparing strings. The
+judgment of equivalence is the model's; the consequence of it is not.
 """
 
 from __future__ import annotations
@@ -28,7 +35,7 @@ from __future__ import annotations
 import os
 from typing import Protocol, runtime_checkable
 
-CLAIM_KEYS = ("subject_key", "value", "reuse_value")
+CLAIM_KEYS = ("subject_key", "value", "canonical_value", "reuse_value")
 REUSE_VALUES = ("high", "low", "none")
 
 
@@ -66,7 +73,7 @@ def validate_claims(raw: object) -> list[dict]:
         if missing:
             raise SchemaViolation(f"{where}: missing {', '.join(missing)}")
 
-        for key in ("subject_key", "value"):
+        for key in ("subject_key", "value", "canonical_value"):
             value = item[key]
             if not isinstance(value, str) or not value.strip():
                 raise SchemaViolation(f"{where}: {key} must be a non-empty string")
