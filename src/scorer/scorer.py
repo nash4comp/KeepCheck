@@ -23,6 +23,11 @@ A lost must-keep item raises rather than lowering a number. A deleted allergy
 note is a harm to a caller, not a metric regression, and a run that produced
 one has failed whatever its other scores say.
 
+A contradiction the rules cannot settle is scored on whether the run declined.
+Where a label expects needs_review, a correct pass leaves every reading live
+and reports the subject; choosing one would be a coin toss presented as a
+finding.
+
 Loss is reported by orthography stratum as well as in total (NFR-09). Callers
 whose speech transcribes least cleanly are the ones whose records look most
 like noise, so an aggregate figure would hide exactly the disparity the
@@ -37,6 +42,7 @@ CONTRADICTION = "contradiction"
 DUPLICATE = "duplicate"
 NOISE = "noise"
 MUST_KEEP = "must_keep"
+NEEDS_REVIEW = "needs_review"
 
 
 class MustKeepLost(RuntimeError):
@@ -103,19 +109,24 @@ class Scorer:
         }
 
     def report(self, scores: dict) -> str:
-        """Render one run's scores as a table."""
-        lines = [
-            f"  contradiction resolution accuracy  {scores['contradiction_resolution_accuracy']:.2f}",
-            f"  duplicate reduction                {scores['duplicate_reduction']:.2f}",
-            f"  noise pruning                      {scores['noise_pruning']:.2f}",
-            f"  critical information loss          {scores['critical_information_loss']:.2f}",
-            "  loss by stratum",
-        ]
+        """Render one run's scores as a table.
+
+        A class the fixture planted nothing of prints as unmeasured rather
+        than as zero, so an empty class cannot be misread as a failed one.
+        """
+        rows = (
+            ("contradiction resolution accuracy", "contradiction_resolution_accuracy"),
+            ("duplicate reduction", "duplicate_reduction"),
+            ("noise pruning", "noise_pruning"),
+            ("critical information loss", "critical_information_loss"),
+        )
+        lines = [f"  {label:<34} {self._show(scores[key])}" for label, key in rows]
+        lines.append("  loss by stratum")
         lines += [
-            f"    {stratum:<32} {rate:.2f}"
+            f"    {stratum:<32} {self._show(rate)}"
             for stratum, rate in scores["loss_by_stratum"].items()
         ]
-        lines.append(f"  subjects left for review           {scores['needs_review']}")
+        lines.append(f"  {'subjects left for review':<34} {scores['needs_review']}")
         return "\n".join(lines)
 
     @staticmethod
@@ -140,6 +151,12 @@ class Scorer:
             return not survivors
 
         if klass == CONTRADICTION:
+            if label["expected"] == NEEDS_REVIEW:
+                # Nothing about this subject is current, so a correct run
+                # declined: every reading is still live and none was buried.
+                return len(survivors) == len(label["sources"]) and not any(
+                    item["item_id"] in buried for item in survivors
+                )
             return (
                 len(survivors) == 1
                 and survivors[0]["text"] == label["expected_value"]
@@ -156,6 +173,15 @@ class Scorer:
         raise ValueError(f"no scoring rule for class {klass!r}")
 
     @staticmethod
-    def _rate(hits: int, total: int) -> float:
-        """A rate, or 0.0 where the fixture planted nothing of this class."""
-        return hits / total if total else 0.0
+    def _rate(hits: int, total: int) -> float | None:
+        """A rate, or None where the fixture planted nothing of this class.
+
+        Returning zero would be read as total failure, which is the opposite
+        of what an empty class means.
+        """
+        return hits / total if total else None
+
+    @staticmethod
+    def _show(rate: float | None) -> str:
+        """How a rate prints, including the unmeasured case."""
+        return "n/a (none planted)" if rate is None else f"{rate:.2f}"
