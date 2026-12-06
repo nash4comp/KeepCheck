@@ -46,7 +46,9 @@ class RunNotStarted(RuntimeError):
 class MemoryItem:
     """One memory item. Provenance travels with the item, not beside it.
 
-    source_session is the session the wording came from. merged_from is set
+    subject_key is what the item is about, carried so the item can be found by
+    subject rather than by matching its wording. source_session is the session
+    the wording came from. merged_from is set
     only on an item that absorbed duplicates, and then lists every session
     that produced it, the survivor's own included. Consolidation would
     otherwise discard the sessions it merged away, and an erasure request
@@ -57,6 +59,7 @@ class MemoryItem:
     text: str
     source_session: str
     trust: str
+    subject_key: str = ""
     merged_from: tuple[str, ...] = ()
 
 

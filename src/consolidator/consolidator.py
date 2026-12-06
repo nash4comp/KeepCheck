@@ -115,5 +115,6 @@ class Consolidator:
             text=claim["value"],
             source_session=claim["source_session"],
             trust=claim["trust"],
+            subject_key=claim["subject_key"],
             merged_from=merged_from,
         )
