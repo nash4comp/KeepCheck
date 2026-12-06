@@ -27,9 +27,16 @@ half of an undecided subject would write a state no rule ever sanctioned.
 
 Writes go to a copy and deletions leave tombstones, both enforced by the
 store adapter rather than by this module (FR-06).
+
+Pruning, where a pruner is supplied, is folded into the same run. Opening a
+second run would not add to the first: begin_run copies the original over the
+working copy, so a later pass would silently discard what an earlier one
+decided. One consolidation is therefore one run.
 """
 
 from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 from consolidator.rules import (
     KEEP,
@@ -41,18 +48,28 @@ from consolidator.rules import (
 )
 from store_adapter import MemoryItem, MemoryStoreAdapter
 
+if TYPE_CHECKING:  # pragma: no cover
+    # Imported for the annotation only. The pruner imports Decision from
+    # consolidator.rules, so importing it here at run time would close a
+    # cycle. This module needs nothing from the pruner but the name.
+    from pruner import Pruner
+
 PRECEDENCE = {NEEDS_REVIEW: 2, TOMBSTONE: 1, KEEP: 0}
 
 
 class Consolidator:
     """Applies the consolidation rules to the memory store."""
 
-    def __init__(self, adapter: MemoryStoreAdapter) -> None:
+    def __init__(self, adapter: MemoryStoreAdapter, pruner: "Pruner | None" = None) -> None:
         self._adapter = adapter
+        self._pruner = pruner
 
     def consolidate(self, claims: list[dict]) -> dict:
         """Run one consolidation pass and report what it did."""
-        rulings = self._combine(merge_duplicates(claims) + resolve_contradictions(claims))
+        decisions = merge_duplicates(claims) + resolve_contradictions(claims)
+        if self._pruner is not None:
+            decisions += self._pruner.prune(claims)
+        rulings = self._combine(decisions)
 
         for claim in claims:
             self._adapter.append_original(self._item(claim))
