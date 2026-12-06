@@ -10,6 +10,13 @@ In the deployed design that separation is enforced by credentials, because a
 convention can be broken by a later refactor without anyone noticing. At this
 stage the store itself refuses to resolve any path inside the label directory,
 so the breach fails at the moment it is introduced rather than at review time.
+
+The scorer does have to read the labels, so the store is opened under an
+identity. It defaults to the pipeline, which cannot. Reading the labels takes
+an explicit scorer identity at the call site, which makes the one component
+allowed to see ground truth visible in the code rather than implied by it.
+A default of scorer would hand the privilege to every caller that forgot to
+think about it, and the measurement would quietly stop meaning anything.
 """
 
 from __future__ import annotations
@@ -20,6 +27,10 @@ from pathlib import Path
 TRANSCRIPTS_DIR = "fixtures/transcripts"
 LABELS_DIR = "fixtures/labels"
 
+PIPELINE = "pipeline"
+SCORER = "scorer"
+IDENTITIES = (PIPELINE, SCORER)
+
 
 class LabelAccessDenied(PermissionError):
     """Raised when the pipeline identity attempts to reach the label store."""
@@ -28,17 +39,21 @@ class LabelAccessDenied(PermissionError):
 class FixtureStore:
     """Read-only access to the transcript fixtures under one repository root."""
 
-    def __init__(self, root: Path | str) -> None:
+    def __init__(self, root: Path | str, *, identity: str = PIPELINE) -> None:
+        if identity not in IDENTITIES:
+            raise ValueError(f"identity {identity!r} is not one of {IDENTITIES}")
+        self.identity = identity
         self.root = Path(root).resolve()
         self._transcripts = (self.root / TRANSCRIPTS_DIR).resolve()
         self._labels = (self.root / LABELS_DIR).resolve()
 
     def guard(self, path: Path | str) -> Path:
-        """Return the resolved path, or refuse it if it lies in the label store."""
+        """Return the resolved path, or refuse it if this identity may not read it."""
         resolved = Path(path).resolve()
-        if resolved == self._labels or self._labels in resolved.parents:
+        in_labels = resolved == self._labels or self._labels in resolved.parents
+        if in_labels and self.identity != SCORER:
             raise LabelAccessDenied(
-                f"the pipeline identity holds no credential for {LABELS_DIR} "
+                f"the {self.identity} identity holds no credential for {LABELS_DIR} "
                 f"(NFR-06); refused: {resolved}"
             )
         return resolved
@@ -50,6 +65,10 @@ class FixtureStore:
     def load_transcript_fixture(self, fixture_id: str) -> dict:
         """Load one transcript fixture by id."""
         return self.open_json(self._transcripts / f"{fixture_id}.json")
+
+    def load_label_fixture(self, fixture_id: str) -> dict:
+        """Load one label fixture by id. Refused unless the identity is scorer."""
+        return self.open_json(self._labels / f"{fixture_id}.labels.json")
 
     def list_fixture_ids(self) -> list[str]:
         """Return the transcript fixture ids present, in sorted order."""
