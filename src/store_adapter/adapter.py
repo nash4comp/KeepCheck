@@ -44,12 +44,20 @@ class RunNotStarted(RuntimeError):
 
 @dataclass(frozen=True)
 class MemoryItem:
-    """One memory item. Provenance travels with the item, not beside it."""
+    """One memory item. Provenance travels with the item, not beside it.
+
+    source_session is the session the wording came from. merged_from is set
+    only on an item that absorbed duplicates, and then lists every session
+    that produced it, the survivor's own included. Consolidation would
+    otherwise discard the sessions it merged away, and an erasure request
+    cannot be honoured for a call whose contribution is no longer recorded.
+    """
 
     item_id: str
     text: str
     source_session: str
     trust: str
+    merged_from: tuple[str, ...] = ()
 
 
 class MemoryStoreAdapter:

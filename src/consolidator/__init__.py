@@ -1,4 +1,5 @@
 # Consolidator package (M5). The model classifies; these rules decide.
+from .consolidator import PRECEDENCE, Consolidator
 from .rules import (
     KEEP,
     NEEDS_REVIEW,
@@ -11,7 +12,9 @@ from .rules import (
 )
 
 __all__ = [
+    "Consolidator",
     "KEEP",
+    "PRECEDENCE",
     "NEEDS_REVIEW",
     "TIE_REASON",
     "TOMBSTONE",
