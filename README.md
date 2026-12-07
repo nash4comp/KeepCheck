@@ -31,12 +31,15 @@ loss rate is a warning any organization considering the feature can act on.
 
 | Path                    | Contents                                                           |
 | ----------------------- | ------------------------------------------------------------------ |
-| `src/`                  | Module source code. Planned layout is described in `src/README.md` |
+| `src/`                  | Module source code. The layout is described in `src/README.md`     |
 | `docs/`                 | Architecture specification and the stub interface contract         |
 | `design/`               | Draw.io sources and exported diagrams                              |
 | `fixtures/transcripts/` | Synthetic call transcripts                                         |
 | `fixtures/labels/`      | Ground-truth labels, deliberately kept on a separate path          |
-| `tests/`                | Automated checks, starting with original-store immutability        |
+| `tests/`                | 93 automated checks. No test calls a model                         |
+| `run_pipeline.py`       | Runs the whole pipeline over every fixture and scores it           |
+| `demo.py`               | Shows the three modules frozen in Unit 4                           |
+| `.github/workflows/`    | Continuous integration. No secret is configured                    |
 | `results/`              | Run outputs (excluded from version control)                        |
 
 Labels live apart from transcripts because the pipeline identity must not be able
@@ -46,7 +49,9 @@ separation therefore begins in the directory structure.
 
 ## Status
 
-Design complete; implementation begins in Unit 4.
+The consolidation data path is implemented and measured end to end against a
+pilot fixture. The remaining work is the provider call, the cost accounting,
+and the full 100-item fixture.
 
 | Milestone                                   | State       |
 | ------------------------------------------- | ----------- |
@@ -54,17 +59,46 @@ Design complete; implementation begins in Unit 4.
 | Proposal, scope, and SMART goals            | Done        |
 | Architecture and requirements specification | Done        |
 | Git repository and branch setup             | Done        |
-| Stub interface contract frozen              | In progress |
-| Fixture authoring, 3 then 100 items         | Not started |
-| Pipeline and scorer implementation          | Not started |
-| Integration, first measurement, break-even  | Not started |
+| Stub interface contract frozen              | Done        |
+| Extraction, consolidation, pruning, scoring | Done        |
+| Fixture authoring, 2 of the planned 100     | In progress |
+| Model provider call behind the adapter      | Not started |
+| Token accounting and break-even             | Not started |
+| Orchestrator ceilings and dashboard         | Not started |
+
+Seven of the ten modules in `docs/architecture.md` are built, plus the model
+adapter that forms boundary B4. `src/README.md` states which.
 
 ## Reproducing a run
 
-Implementation is not yet available. Once the pipeline lands, a run will require
-only a model API key in the environment and a single entry point, so that a third
-party can reproduce the measurement from this README alone. That constraint is
-recorded as NFR-07 in `docs/architecture.md`.
+NFR-07 requires that a third party reproduce the measurement from this README
+alone. Python 3.11 or later is the only prerequisite.
+
+```
+git clone https://github.com/nash4comp/KeepCheck.git
+cd KeepCheck
+python -m venv .venv
+.venv/Scripts/Activate.ps1      # Windows PowerShell
+source .venv/bin/activate       # macOS or Linux
+pip install -r requirements.txt
+```
+
+Then run any of the three entry points:
+
+```
+pytest -v                       # 93 checks
+python run_pipeline.py          # the whole pipeline, scored
+python demo.py                  # the Unit 4 deterministic layer
+```
+
+**No API key is required, and none of the above touches the network.** Every
+model call crosses the adapter in `src/model_adapter/`, and the scored path
+injects a deterministic fake in its place, so a run costs nothing and prints
+the same result every time. Coverage of the implemented modules is 98%, which
+`pytest --cov=src --cov-report=term-missing` reports.
+
+A run that calls a real provider is deferred to Unit 6. It will read its key
+from the environment and never from this repository (NFR-05).
 
 ## Documents
 
@@ -75,4 +109,5 @@ recorded as NFR-07 in `docs/architecture.md`.
 ## License
 
 Fixtures and scorer are authored by the project owner and are intended for open
-release. A license file will be added when the first implementation lands.
+release. A license file will be added before the first tagged release that is
+offered for reuse.
