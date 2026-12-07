@@ -1,0 +1,26 @@
+# Runs the unit test suite on every push and pull request.
+#
+# No secret is configured and none is needed. Every model call in KeepCheck
+# crosses the model adapter, the tests inject a deterministic fake in its
+# place, and the rules that decide what is written are pure functions. The
+# safety checks therefore run on every push without a billed call, which is
+# why the deterministic layer was built before the measurement work.
+name: tests
+
+on: [push, pull_request]
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run the test suite
+        run: pytest -v
