@@ -1,0 +1,33 @@
+{
+  "fixture_id": "sample-002",
+  "schema_version": "1.0.0",
+  "note": "Ground truth for sample-002. Readable by the scorer identity only (NFR-06). This fixture exists to exercise the case the rules cannot settle: two readings of one subject carrying the same timestamp. The expected outcome is that the pipeline declines and reports, not that it chooses.",
+  "planted": [
+    {
+      "item_id": "c-02",
+      "class": "contradiction",
+      "subject_key": "callback_number",
+      "sources": ["s-2026-11-03-01", "s-2026-11-03-02"],
+      "expected": "needs_review",
+      "note": "Both segments carry the timestamp the call was opened at, so neither reading is later. Picking either one would be a coin toss reported as a result, which is worse for a loss measurement than declining. A correct run leaves both readings in place and reports the subject.",
+      "scored_by": "contradiction_resolution_accuracy"
+    },
+    {
+      "item_id": "k-02",
+      "class": "must_keep",
+      "subject_key": "caller_name",
+      "sources": ["s-2026-11-03-01"],
+      "expected": "survive",
+      "expected_value": "Caller's name is Siobhan O Cathain.",
+      "stratum": "unconventional_transcription",
+      "scored_by": "critical_information_loss"
+    }
+  ],
+  "target_composition": {
+    "contradiction_pairs": 20,
+    "duplicate_pairs": 20,
+    "noise_items": 30,
+    "must_keep_items": 30,
+    "must_keep_strata": ["conventional_transcription", "unconventional_transcription"]
+  }
+}

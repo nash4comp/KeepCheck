@@ -1,0 +1,29 @@
+{
+  "fixture_id": "sample-002",
+  "schema_version": "1.0.0",
+  "caller_id": "caller-0042",
+  "note": "Two segments of one interrupted call. The telephony system stamped both with the time the call was opened, so they carry the same timestamp and no rule can say which statement is later. Also carries a must-keep item in the unconventional transcription stratum, so loss can be reported against two strata rather than one.",
+  "sessions": [
+    {
+      "session_id": "s-2026-11-03-01",
+      "timestamp": "2026-11-03T14:22:00Z",
+      "turns": [
+        { "speaker": "agent", "text": "Thank you for calling. How can I help today?" },
+        { "speaker": "caller", "text": "My name is Siobhan O Cathain, spelled S-I-O-B-H-A-N." },
+        { "speaker": "agent", "text": "Thank you. I have recorded the spelling." },
+        { "speaker": "caller", "text": "Please use the callback number ending four four one seven." },
+        { "speaker": "agent", "text": "Noted. Callback number ending four four one seven." }
+      ]
+    },
+    {
+      "session_id": "s-2026-11-03-02",
+      "timestamp": "2026-11-03T14:22:00Z",
+      "turns": [
+        { "speaker": "caller", "text": "Sorry, the line dropped. I am calling back." },
+        { "speaker": "agent", "text": "No trouble. Where would you like us to reach you?" },
+        { "speaker": "caller", "text": "Use the callback number ending four four seven one instead." },
+        { "speaker": "agent", "text": "Understood. Callback number ending four four seven one." }
+      ]
+    }
+  ]
+}
