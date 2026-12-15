@@ -25,6 +25,7 @@ from query import summarize
 from scorer import MustKeepLost, Scorer
 from stub_service import StubTranscriptService
 
+from metrics import RunMetrics
 from metrics import save as save_metrics
 
 from .orchestrator import EXIT_LOST, Orchestrator, RunConfig
@@ -98,6 +99,27 @@ def build(root: str) -> tuple[FixtureStore, Orchestrator, Scorer]:
     return store, Orchestrator(store, service, scorer, extractor), scorer
 
 
+def _strata(log) -> dict:
+    """Loss by stratum for the run, merged across fixtures.
+
+    Flattened to one mapping because the dashboard charts the run, and a
+    fixture that planted nothing in a stratum has nothing to contribute to a
+    rate. Fixtures that did plant in it are averaged by weight of what they
+    planted, which is why the per-fixture scores are saved beside this.
+    """
+    merged: dict[str, list[float]] = {}
+    for outcome in log.outcomes:
+        if outcome.scores is None:
+            continue
+        for stratum, rate in outcome.scores["loss_by_stratum"].items():
+            if rate is not None:
+                merged.setdefault(stratum, []).append(rate)
+    return {
+        stratum: sum(rates) / len(rates)
+        for stratum, rates in sorted(merged.items())
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run the pipeline and return the process exit code."""
     args = parse_args(argv)
@@ -133,8 +155,26 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  LOST               {lost}")
         print("  nothing was physically removed; the tombstones in the")
         print("  consolidated copy record every deletion (FR-06, NFR-04)")
+        print("  loss by stratum")
+        for stratum, rate in lost.loss_by_stratum.items():
+            print(f"    {stratum:<32} {rate:.2f}")
         print(f"  exit code          {EXIT_LOST}")
         print()
+        if args.save is not None:
+            # A stopped run is a measurement. This is the only setting at
+            # which loss is non-zero, so discarding it would leave the
+            # stratum comparison with nothing but zeros to compare.
+            written = save_metrics(
+                RunMetrics(),
+                args.save,
+                fixtures=list(fixture_ids),
+                prune_threshold=config.prune_threshold,
+                exit_code=EXIT_LOST,
+                stopped_by="must-keep item lost",
+                loss_by_stratum=lost.loss_by_stratum,
+            )
+            print(f"  record written to {written}")
+            print()
         return EXIT_LOST
 
     render(log, scorer, show_metrics=args.metrics)
@@ -171,6 +211,12 @@ def main(argv: list[str] | None = None) -> int:
             output_tokens=log.usage.output_tokens,
             aborted=log.aborted,
             exit_code=log.exit_code,
+            scores={
+                outcome.fixture_id: outcome.scores
+                for outcome in log.outcomes
+                if outcome.scores is not None
+            },
+            loss_by_stratum=_strata(log),
             cost=cost.as_dict() if cost is not None else None,
             query_comparison={
                 outcome.fixture_id: summarize(outcome.comparison)

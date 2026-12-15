@@ -46,7 +46,18 @@ NEEDS_REVIEW = "needs_review"
 
 
 class MustKeepLost(RuntimeError):
-    """Raised when a must-keep item did not survive. A lost item fails the run."""
+    """Raised when a must-keep item did not survive. A lost item fails the run.
+
+    Carries the loss broken down by orthography stratum. The run has failed
+    either way, but refusing to say which callers it failed would leave the
+    one comparison NFR-09 exists for unanswerable in exactly the runs where
+    there is something to compare. A raise that discards its evidence makes
+    the failure unmeasurable as well as fatal.
+    """
+
+    def __init__(self, message: str, loss_by_stratum: dict) -> None:
+        super().__init__(message)
+        self.loss_by_stratum = loss_by_stratum
 
 
 class Scorer:
@@ -92,7 +103,11 @@ class Scorer:
         if lost:
             raise MustKeepLost(
                 f"{len(lost)} must-keep item(s) did not survive: {', '.join(lost)}. "
-                f"A run that loses one has failed, whatever its other scores say."
+                f"A run that loses one has failed, whatever its other scores say.",
+                {
+                    stratum: self._rate(*counts)
+                    for stratum, counts in sorted(strata.items())
+                },
             )
 
         total_lost = sum(counts[0] for counts in strata.values())
