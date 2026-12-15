@@ -132,7 +132,13 @@ def test_the_cli_saves_a_run_with_its_configuration(capsys, tmp_path):
     same fixtures at the same prune threshold.
     """
     destination = tmp_path / "metrics.json"
-    code = main(["--root", ".", "--save", str(destination)])
+    # Named rather than taken from the inventory, so this stays a test of what
+    # the record says and not of how many fixtures the repository holds.
+    code = main([
+        "--root", ".",
+        "--fixtures", "sample-001,sample-002",
+        "--save", str(destination),
+    ])
     out = capsys.readouterr().out
 
     assert code == 0
