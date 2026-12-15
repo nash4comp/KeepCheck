@@ -40,7 +40,7 @@ loss rate is a warning any organization considering the feature can act on.
 | `run_pipeline.py`       | Runs the whole pipeline over every fixture and scores it           |
 | `demo.py`               | Shows the three modules frozen in Unit 4                           |
 | `.github/workflows/`    | Continuous integration. No secret is configured                    |
-| `results/`              | Run outputs (excluded from version control)                        |
+| `results/`              | Run outputs. `results/baselines/` holds the measurement behind each release |
 
 Labels live apart from transcripts because the pipeline identity must not be able
 to read which items are marked must-keep. A pipeline that could see those marks
