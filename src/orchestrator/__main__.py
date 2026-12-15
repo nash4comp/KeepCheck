@@ -90,12 +90,14 @@ def build(root: str) -> tuple[FixtureStore, Orchestrator, Scorer]:
     """
     store = FixtureStore(root)
     canned: dict[str, list[dict]] = {}
+    confirmations: dict[str, list[str]] = {}
     for fixture_id in store.list_fixture_ids():
         canned.update(store.load_model_responses(fixture_id))
+        confirmations.update(store.load_confirmations(fixture_id))
 
     service = StubTranscriptService(store)
     scorer = Scorer(FixtureStore(root, identity=SCORER))
-    extractor = Extractor(FakeModelAdapter(canned))
+    extractor = Extractor(FakeModelAdapter(canned), confirmations)
     return store, Orchestrator(store, service, scorer, extractor), scorer
 
 

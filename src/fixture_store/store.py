@@ -36,6 +36,26 @@ LABELS_DIR = "fixtures/labels"
 # what lets the fixture grow past the handful a literal in a script can hold.
 MODEL_RESPONSES_DIR = "fixtures/model_responses"
 
+# Which statements an agent read back and a caller affirmed, by session. This
+# stands in for a CRM's confirmation flags, not for anything in the transcript,
+# and it lives here rather than in the transcript for two reasons.
+#
+# The transcript contract is frozen at 1.0.0 and says that changing it requires
+# a major version and a re-run of every measurement taken under the old one.
+# A readback flag is new information, so adding it to a turn would be that
+# change. The freeze is not a formality: the pipeline and the scorer are both
+# built against the contract, which is why it was frozen before either existed.
+#
+# It is also the more accurate placement. A transcript records what was said;
+# whether an agent verified a field against a form is recorded by the system
+# holding the form. Those are different systems, and the stub stands in for
+# more than one of them.
+#
+# Like the responses, this is not ground truth. It says the agent confirmed a
+# subject, not that the statement is correct or that the fixture planted it as
+# must-keep. The pipeline identity may read it (FR-13).
+CONFIRMATIONS_DIR = "fixtures/confirmations"
+
 PIPELINE = "pipeline"
 SCORER = "scorer"
 IDENTITIES = (PIPELINE, SCORER)
@@ -56,6 +76,7 @@ class FixtureStore:
         self._transcripts = (self.root / TRANSCRIPTS_DIR).resolve()
         self._labels = (self.root / LABELS_DIR).resolve()
         self._responses = (self.root / MODEL_RESPONSES_DIR).resolve()
+        self._confirmations = (self.root / CONFIRMATIONS_DIR).resolve()
 
     def guard(self, path: Path | str) -> Path:
         """Return the resolved path, or refuse it if this identity may not read it."""
@@ -87,6 +108,18 @@ class FixtureStore:
         transcript can exist before its classifications do.
         """
         path = self._responses / f"{fixture_id}.responses.json"
+        if not path.exists():
+            return {}
+        return self.open_json(path)["sessions"]
+
+    def load_confirmations(self, fixture_id: str) -> dict[str, list[str]]:
+        """Load which subjects were read back and affirmed, keyed by session.
+
+        Returns an empty mapping when a fixture has no confirmation file,
+        which is the common case: most calls confirm nothing, and FR-13's
+        other route needs no record at all.
+        """
+        path = self._confirmations / f"{fixture_id}.confirmations.json"
         if not path.exists():
             return {}
         return self.open_json(path)["sessions"]

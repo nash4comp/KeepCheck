@@ -1,0 +1,16 @@
+{
+  "fixture_id": "promotion-08",
+  "schema_version": "1.0.0",
+  "note": "Ground truth for promotion-08. Readable by the scorer identity only (NFR-06). This fixture plants nothing for the per-class metrics, so planted is empty and every rate reads as unmeasured rather than as zero. What it exercises is FR-13, whose expectations are below and are read by the integrity tests rather than by the scorer, because promotion is not a consolidation outcome the four metrics measure.",
+  "planted": [],
+  "promotion_expected": [
+    { "subject_key": "allergy_penicillin", "promoted": true, "route": "corroboration", "sessions": 3, "note": "Stated in three separate calls in the same words." },
+    { "subject_key": "delivery_address", "promoted": true, "route": "corroboration", "sessions": 2, "note": "Two independent sessions, which is the minimum the rule accepts." },
+    { "subject_key": "service_plan", "promoted": true, "route": "corroboration", "sessions": 2, "note": "Corroborated across two calls six weeks apart." },
+    { "subject_key": "gate_code", "promoted": true, "route": "confirmation", "sessions": 1, "note": "Read back by the agent and affirmed by the caller in the same call." },
+    { "subject_key": "preferred_contact", "promoted": true, "route": "confirmation", "sessions": 1, "note": "Read back and affirmed. One session is enough by this route and only this route." },
+    { "subject_key": "middle_name_spelling", "promoted": false, "route": null, "sessions": 1, "note": "Trap. Said twice, but both times in one call. A caller repeating themselves is not a second source, and a rule that counted mentions instead of sessions would promote this." },
+    { "subject_key": "account_holder", "promoted": false, "route": null, "sessions": 1, "note": "Trap. Stated once and never checked. This is what most of a transcript looks like, and it is what the claim level is for." },
+    { "subject_key": "best_contact_time", "promoted": false, "route": null, "sessions": 2, "note": "Trap. Two sessions, but they disagree: morning in one and evening in the other. Two mentions of a subject are not corroboration unless they say the same thing, and a rule that grouped by subject alone would promote a contradiction." }
+  ]
+}

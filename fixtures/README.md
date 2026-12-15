@@ -9,6 +9,7 @@ in these files. They are the experiment, not test data.
 | --- | --- | --- |
 | `transcripts/` | Call transcripts, over the frozen 1.0.0 contract | Pipeline and scorer |
 | `model_responses/` | What a model would classify in each session | Pipeline and scorer |
+| `confirmations/` | Which subjects an agent read back and the caller affirmed | Pipeline and scorer |
 | `labels/` | Ground truth: what was planted and what should happen to it | Scorer only (NFR-06) |
 
 The split between the last two is the one that matters. `model_responses/`
@@ -20,6 +21,14 @@ for. A pipeline that could read the labels would protect exactly the items it
 is scored on, and the loss rate would fall to zero for a reason that has
 nothing to do with consolidation working.
 
+`confirmations/` exists because the transcript contract is frozen at 1.0.0.
+Whether an agent read a statement back and the caller affirmed it is not
+something a transcript records; it is held by whatever system the agent
+checked the statement against. Putting it in its own channel delivers FR-13
+without a major version increment, which would have invalidated every
+measurement taken under 1.0.0. A fixture with no file here confirms nothing,
+so the fixtures written before FR-13 keep working unchanged.
+
 ## Fixtures
 
 | Id | Sessions | Claims | Purpose |
@@ -27,10 +36,17 @@ nothing to do with consolidation working.
 | `sample-001` | 3 | 6 | The path where every rule finds a winner |
 | `sample-002` | 2 | 3 | The path where none exists: two readings share a timestamp |
 | `pilot-100` | 36 | 140 | The measurement fixture: 100 planted items |
+| `promotion-08` | 4 | 14 | Promotion to fact (FR-13): 5 that earn it, 3 traps |
 
 `sample-001` and `sample-002` are the Unit 4 and Unit 5 fixtures and are left
 as they are, because submitted work cites their output. `pilot-100` is what
 the Unit 6 results are measured on.
+
+`promotion-08` plants nothing for the four per-class metrics, so its `planted`
+list is empty and every rate reads as unmeasured. What it holds instead is a
+`promotion_expected` block naming the eight subjects, which of them should be
+promoted, and by which route. The three traps are the point of it: a rule that
+promoted everything would satisfy all five positive cases.
 
 ## pilot-100
 

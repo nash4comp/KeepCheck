@@ -160,3 +160,70 @@ def resolve_contradictions(claims: list[dict]) -> list[Decision]:
                 for claim in sorted(members, key=lambda claim: claim["claim_id"])
             )
     return decisions
+
+
+# FR-13. Everything taken from a transcript enters as a claim. A claim becomes
+# a fact only where a rule below says so, and the rules are counting and a
+# lookup rather than a judgment about truth.
+FACT = "corroborated_fact"
+
+CORROBORATED = "corroborated by {count} independent sessions"
+CONFIRMED = "read back and confirmed in {session}"
+
+
+@dataclass(frozen=True)
+class Promotion:
+    """One claim's promotion from claim to fact, and what earned it."""
+
+    claim_id: str
+    subject_key: str
+    trust: str
+    reason: str
+
+
+def promote_to_fact(claims: list[dict]) -> dict[str, Promotion]:
+    """FR-13. Decide which claims have earned the standing of fact.
+
+    Two routes, and neither is a model judgment. One counts distinct sessions
+    that said the same thing about the same subject; the other looks up
+    whether the agent read the statement back and the caller affirmed it,
+    which the confirmation record states and the model never sees.
+
+    The asymmetry is deliberate. A single model response cannot promote
+    anything: corroboration needs two sessions it did not produce, and
+    confirmation needs a record written by another system. A poisoned
+    response can therefore still put a claim in the store, which the project
+    accepts, but it cannot dress that claim up as verified (B2).
+
+    Promotion is not the default. A claim with one mention and no readback
+    stays a claim, because the whole point of the distinction is that most
+    things a caller says have been neither repeated nor checked.
+    """
+    promotions: dict[str, Promotion] = {}
+
+    for group in _by_subject(claims).values():
+        for members in _by_reading(group).values():
+            sessions = {claim["source_session"] for claim in members}
+            if len(sessions) < 2:
+                continue
+            # Every member of a corroborated reading is promoted, not only
+            # the survivor of a merge. Which copy survives is an internal
+            # choice about ids, and standing should not depend on it.
+            for claim in members:
+                promotions[claim["claim_id"]] = Promotion(
+                    claim_id=claim["claim_id"],
+                    subject_key=claim["subject_key"],
+                    trust=FACT,
+                    reason=CORROBORATED.format(count=len(sessions)),
+                )
+
+    for claim in claims:
+        if claim.get("confirmed") and claim["claim_id"] not in promotions:
+            promotions[claim["claim_id"]] = Promotion(
+                claim_id=claim["claim_id"],
+                subject_key=claim["subject_key"],
+                trust=FACT,
+                reason=CONFIRMED.format(session=claim["source_session"]),
+            )
+
+    return promotions

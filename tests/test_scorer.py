@@ -206,3 +206,25 @@ def test_the_report_names_every_metric(scorer, clean, clean_tombstones):
         "claims left for review",
     ):
         assert line in report
+
+
+def test_a_fixture_with_no_strata_withholds_the_heading(scorer):
+    """A heading with no rows under it reads as a stratum that scored zero.
+
+    The four rates already print unmeasured rather than zero for a class the
+    fixture planted nothing of. The stratum heading has to do the same, or
+    the one line that escapes the convention is the one a reader stops at.
+    """
+    report = scorer.report(
+        {
+            "contradiction_resolution_accuracy": None,
+            "duplicate_reduction": None,
+            "noise_pruning": None,
+            "critical_information_loss": None,
+            "loss_by_stratum": {},
+            "needs_review": 0,
+        }
+    )
+
+    assert "loss by stratum" in report
+    assert report.count("n/a (none planted)") == 5

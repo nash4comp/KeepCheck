@@ -136,11 +136,19 @@ class Scorer:
             ("critical information loss", "critical_information_loss"),
         )
         lines = [f"  {label:<34} {self._show(scores[key])}" for label, key in rows]
-        lines.append("  loss by stratum")
-        lines += [
-            f"    {stratum:<32} {self._show(rate)}"
-            for stratum, rate in scores["loss_by_stratum"].items()
-        ]
+        strata = scores["loss_by_stratum"]
+        if strata:
+            lines.append("  loss by stratum")
+            lines += [
+                f"    {stratum:<32} {self._show(rate)}"
+                for stratum, rate in strata.items()
+            ]
+        else:
+            # A heading with nothing under it reads as a stratum that scored
+            # nothing, which is the same confusion the rates above avoid by
+            # printing unmeasured. A fixture that planted no must-keep item
+            # has no strata, so the heading is withheld with the rows.
+            lines.append(f"  {'loss by stratum':<34} n/a (none planted)")
         # Claims, not subjects. One unsettlable subject leaves every reading
         # of it for review, so the two counts differ as soon as more than one
         # subject is involved. At one subject the old wording read as either.

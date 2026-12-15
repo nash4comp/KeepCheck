@@ -14,6 +14,7 @@ which of the two moved.
 
 from __future__ import annotations
 
+from consolidator import FACT
 from cost_meter import CostReport
 from fixture_store import PIPELINE, SCORER
 from model_adapter import UsageReport
@@ -50,10 +51,10 @@ def _show_transcripts(transcripts: list[dict]) -> None:
 
 def _show_claims(claims: list[dict]) -> None:
     """FR-02: what crossed the B1 boundary, and the trust level it carries."""
-    print(f"  {'claim_id':<22}{'subject_key':<20}{'reuse':<7}trust")
+    print(f"  {'claim_id':<22}{'subject_key':<24}{'reuse':<7}trust")
     for claim in claims:
         print(
-            f"  {claim['claim_id']:<22}{claim['subject_key']:<20}"
+            f"  {claim['claim_id']:<22}{claim['subject_key']:<24}"
             f"{claim['reuse_value']:<7}{claim['trust']}"
         )
 
@@ -79,9 +80,9 @@ def _show_result(payload: dict) -> None:
     )
     print("  live items")
     for item in payload["items"]:
-        print(f"    {item['subject_key']:<18}{item['text']}")
+        print(f"    {item['subject_key']:<24}{item['text']}")
         merged = item.get("merged_from") or (item["source_session"],)
-        print(f"    {'':<18}from {', '.join(merged)}")
+        print(f"    {'':<24}from {', '.join(merged)}")
     if payload["tombstones"]:
         print("  tombstones, nothing physically removed (FR-06)")
         for stone in payload["tombstones"]:
@@ -90,6 +91,22 @@ def _show_result(payload: dict) -> None:
         print("  left for review, no reading touched (FR-04)")
         for decision in result["needs_review"]:
             print(f"    {decision.claim_id:<22}{decision.reason}")
+
+    promoted = result.get("promoted") or []
+    stayed = sorted(
+        {
+            item["subject_key"] for item in payload["items"]
+            if item["trust"] != FACT
+        }
+    )
+    print(
+        f"  standing: {len(promoted)} promoted to fact,"
+        f" {len(stayed)} subjects still claims (FR-13)"
+    )
+    for promotion in promoted:
+        print(f"    {promotion.subject_key:<24}{promotion.reason}")
+    for subject in stayed:
+        print(f"    {subject:<24}claim: not corroborated, not confirmed")
 
 
 def _show_scores(scorer: Scorer, scores: dict) -> None:
@@ -121,7 +138,7 @@ def render_outcome(outcome: FixtureOutcome, scorer: Scorer) -> None:
         _RENDER[record.module](record.payload, scorer)
     if not outcome.reached_end:
         print()
-        print("  (this fixture stopped before M7; nothing durable was written)")
+        print("  (stopped before M7; nothing durable was written)")
 
 
 def render_metrics(metrics: RunMetrics) -> None:
@@ -207,14 +224,13 @@ def render_cost(report: CostReport, stage_usage: dict) -> None:
     print("    kept and what is buried cost nothing to run")
     print()
     print(f"  consolidation     {_money(report.total_cost, rates.currency)}")
-    print(
-        f"  per session       {_money(report.cost_per_session, rates.currency)}"
-    )
+    per_session = _money(report.cost_per_session, rates.currency)
+    print(f"  per session       {per_session}")
     print()
     print("  what a session reads, with and without consolidated memory")
-    print(f"    raw history     {report.baseline_tokens_per_session:>8} tokens")
-    print(f"    memory store    {report.memory_tokens_per_session:>8} tokens")
-    print(f"    saved           {report.tokens_saved_per_session:>8} tokens")
+    print(f"    raw history   {report.baseline_tokens_per_session:>8} tokens")
+    print(f"    memory store  {report.memory_tokens_per_session:>8} tokens")
+    print(f"    saved         {report.tokens_saved_per_session:>8} tokens")
     print(
         f"    worth           "
         f"{_money(report.saving_per_session, rates.currency)} per session"

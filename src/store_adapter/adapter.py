@@ -27,7 +27,13 @@ import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-TRUST_LEVELS = ("untrusted_transcript", "agent_authored")
+# untrusted_transcript is what anything extracted from a call starts as.
+# corroborated_fact is what a deterministic rule may raise it to (FR-13); no
+# model can assign it and no component but the consolidator writes it.
+# agent_authored is for items the system wrote about itself.
+TRUST_LEVELS = (
+    "untrusted_transcript", "corroborated_fact", "agent_authored",
+)
 
 
 class ProvenanceMissing(ValueError):

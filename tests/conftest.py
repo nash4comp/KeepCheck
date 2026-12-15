@@ -37,6 +37,7 @@ def claim():
         value: str | None = None,
         reuse_value: str = "high",
         source_session: str | None = None,
+        confirmed: bool = False,
     ) -> dict:
         return {
             "claim_id": claim_id,
@@ -49,6 +50,7 @@ def claim():
             "session_timestamp": session_timestamp,
             "reuse_value": reuse_value,
             "trust": "untrusted_transcript",
+            "confirmed": confirmed,
         }
 
     return build
