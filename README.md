@@ -36,8 +36,10 @@ loss rate is a warning any organization considering the feature can act on.
 | `design/`               | Draw.io sources and exported diagrams                              |
 | `fixtures/transcripts/` | Synthetic call transcripts                                         |
 | `fixtures/labels/`      | Ground-truth labels, deliberately kept on a separate path          |
-| `tests/`                | 93 automated checks. No test calls a model                         |
+| `tools/`                | The fixture generator. The committed fixtures stay canonical       |
+| `tests/`                | 256 automated checks. No test calls a model                        |
 | `run_pipeline.py`       | Runs the whole pipeline over every fixture and scores it           |
+| `run_dashboard.py`      | Serves the recorded runs read-only on the loopback interface       |
 | `demo.py`               | Shows the three modules frozen in Unit 4                           |
 | `.github/workflows/`    | Continuous integration. No secret is configured                    |
 | `results/`              | Run outputs. `results/baselines/` holds the measurement behind each release |
@@ -49,25 +51,28 @@ separation therefore begins in the directory structure.
 
 ## Status
 
-The consolidation data path is implemented and measured end to end against a
-pilot fixture. The remaining work is the provider call, the cost accounting,
-and the full 100-item fixture.
+The pipeline is implemented and measured end to end over a hundred planted
+items. The remaining work is the provider call itself.
 
-| Milestone                                   | State       |
-| ------------------------------------------- | ----------- |
-| Literature survey and research gap          | Done        |
-| Proposal, scope, and SMART goals            | Done        |
-| Architecture and requirements specification | Done        |
-| Git repository and branch setup             | Done        |
-| Stub interface contract frozen              | Done        |
-| Extraction, consolidation, pruning, scoring | Done        |
-| Fixture authoring, 2 of the planned 100     | In progress |
-| Model provider call behind the adapter      | Not started |
-| Token accounting and break-even             | Not started |
-| Orchestrator ceilings and dashboard         | Not started |
+| Milestone                                     | State       |
+| --------------------------------------------- | ----------- |
+| Literature survey and research gap            | Done        |
+| Proposal, scope, and SMART goals              | Done        |
+| Architecture and requirements specification   | Done        |
+| Git repository and branch setup               | Done        |
+| Stub interface contract frozen                | Done        |
+| Extraction, consolidation, pruning, scoring   | Done        |
+| Fixture authoring, 100 planted items          | Done        |
+| Orchestrator ceilings and instrumentation     | Done        |
+| Token accounting and break-even               | Done        |
+| Query comparison, before and after            | Done        |
+| Dashboard on one screen                       | Done        |
+| Promotion from claim to fact                  | Done        |
+| Model provider call behind the adapter        | Not started |
 
-Seven of the ten modules in `docs/architecture.md` are built, plus the model
-adapter that forms boundary B4. `src/README.md` states which.
+All ten modules in `docs/architecture.md` are built, plus the model adapter
+that forms boundary B4. `src/README.md` states what each one does. The one
+thing deliberately not built is the provider call itself.
 
 ## Reproducing a run
 
@@ -86,9 +91,26 @@ pip install -r requirements.txt
 Then run any of the three entry points:
 
 ```
-pytest -v                       # 93 checks
+pytest -v                       # 256 checks
 python run_pipeline.py          # the whole pipeline, scored
 python demo.py                  # the Unit 4 deterministic layer
+```
+
+`run_pipeline.py` takes flags for the parts of the run a report cites:
+
+```
+python run_pipeline.py --cost                  # per-stage spend, break-even
+python run_pipeline.py --compare               # the same query, before and after
+python run_pipeline.py --metrics               # latency, throughput, peak memory
+python run_pipeline.py --prune-threshold low   # the setting NFR-08 measures
+python run_pipeline.py --save results/run.json # record a run for the dashboard
+```
+
+The dashboard reads those records and serves them read-only on the loopback
+interface:
+
+```
+python run_dashboard.py         # prints a URL carrying a one-start token
 ```
 
 **No API key is required, and none of the above touches the network.** Every
@@ -97,8 +119,14 @@ injects a deterministic fake in its place, so a run costs nothing and prints
 the same result every time. Coverage of the implemented modules is 98%, which
 `pytest --cov=src --cov-report=term-missing` reports.
 
-A run that calls a real provider is deferred to Unit 6. It will read its key
-from the environment and never from this repository (NFR-05).
+A run that calls a real provider remains deferred. The client exists behind
+the adapter and reads its key from the environment, never from this repository
+(NFR-05). Because no test crosses it, continuous integration needs no secret.
+
+Cost figures are therefore estimates, not billings: token counts come from a
+four-characters-per-token approximation and prices from the published rate card
+in `config/rates.json`, which records its source and the date it was read. A
+run refuses to print a cost at all if that file is absent or unpriced.
 
 ## Documents
 

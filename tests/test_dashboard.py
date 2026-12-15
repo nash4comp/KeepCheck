@@ -15,6 +15,8 @@ the token, or the methods, which are three of the four things worth checking.
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 import threading
 import urllib.error
 import urllib.request
@@ -318,3 +320,22 @@ def test_the_cli_passes_the_port_and_results_directory_through(monkeypatch):
 
     assert entry.main(["--port", "0", "--results", "elsewhere"]) == 0
     assert seen == {"port": 0, "results": "elsewhere"}
+
+
+def test_the_documented_entry_point_runs_from_a_fresh_clone(repo_root):
+    """NFR-07. The README's command has to work without PYTHONPATH set.
+
+    The module lives under src/, which is not on the path of a fresh clone,
+    so `python -m dashboard` fails there with No module named dashboard. A
+    reader following the README verbatim would hit that, and the instruction
+    to set PYTHONPATH differs by shell.
+    """
+    result = subprocess.run(
+        [sys.executable, "-I", "run_dashboard.py", "--help"],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert "run_dashboard.py" in result.stdout

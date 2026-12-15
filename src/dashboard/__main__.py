@@ -1,7 +1,7 @@
 # Dashboard CLI (M10): start the read-only view on loopback.
 """Start the dashboard.
 
-    python -m dashboard --port 8765
+    python run_dashboard.py --port 8765
 
 Prints the URL with the token it generated. The token is new on every start,
 so a URL from a previous session will not open the page.
@@ -18,7 +18,7 @@ from dashboard.server import DEFAULT_PORT, RESULTS_DIR, serve
 def main(argv: list[str] | None = None) -> int:
     """Parse the arguments and serve until interrupted."""
     parser = argparse.ArgumentParser(
-        prog="python -m dashboard",
+        prog="run_dashboard.py",
         description="Read-only view of saved measurement runs (FR-11).",
     )
     parser.add_argument(
