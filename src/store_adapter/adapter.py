@@ -129,6 +129,16 @@ class MemoryStoreAdapter:
             return list(state.values())
         return [r for r in state.values() if not r.get("deleted")]
 
+    def original_items(self) -> list[dict]:
+        """Every item in the original store, as it stood before the run.
+
+        FR-10 asks what consolidation gained, which can only be answered by
+        putting the same question to both stores. The original is append only
+        and carries no tombstones, so every reading it ever held is still
+        there and the comparison has something to compare against.
+        """
+        return self._read(self._original)
+
     def tombstones(self) -> list[dict]:
         """Every deletion record, so that a deletion is auditable."""
         return [r for r in self._read(self._consolidated) if r.get("deleted")]

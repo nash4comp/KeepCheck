@@ -36,6 +36,7 @@ from cost_meter import memory_tokens, transcript_tokens
 from metrics import MetricsCollector, RunMetrics
 from model_adapter import UsageReport
 from pruner import DEFAULT_THRESHOLD, Pruner
+from query import SubjectComparison, compare
 from store_adapter import MemoryStoreAdapter
 
 if TYPE_CHECKING:  # pragma: no cover - import cycle only matters to a checker
@@ -99,6 +100,10 @@ class FixtureOutcome:
     sessions: list[str]
     stages: list[StageRecord] = field(default_factory=list)
     scores: dict | None = None
+    # The same question put to both stores (FR-10). Held beside the scores
+    # rather than inside them because it reads no labels: the subjects come
+    # from the original store and the reasons from the tombstones.
+    comparison: list[SubjectComparison] = field(default_factory=list)
     reached_end: bool = False
 
 
@@ -297,6 +302,7 @@ class Orchestrator:
                 "result": result,
                 "items": adapter.items(),
                 "tombstones": adapter.tombstones(),
+                "original": adapter.original_items(),
             }
 
         applied = self._stage(outcome, 4, apply, log)
@@ -307,9 +313,23 @@ class Orchestrator:
                 fixture_id, applied["items"], applied["tombstones"],
                 len(applied["result"]["needs_review"]),
             )
-            return {"scores": scores}
+            # FR-10. Computed here because this is where both stores and the
+            # run's own rulings are in hand at once, and reading them again
+            # later would be a second chance to get a different answer.
+            comparison = compare(
+                applied["original"],
+                applied["items"],
+                applied["tombstones"],
+                {
+                    decision.claim_id
+                    for decision in applied["result"]["needs_review"]
+                },
+            )
+            return {"scores": scores, "comparison": comparison}
 
-        outcome.scores = self._stage(outcome, 5, measure, log)["scores"]
+        measured = self._stage(outcome, 5, measure, log)
+        outcome.scores = measured["scores"]
+        outcome.comparison = measured["comparison"]
         return True
 
     def _stage(

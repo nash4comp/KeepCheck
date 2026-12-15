@@ -21,13 +21,14 @@ from cost_meter import DEFAULT_RATES_PATH, CostReport, Rates
 from fixture_store import SCORER, FixtureStore
 from extractor import Extractor
 from model_adapter import FakeModelAdapter
+from query import summarize
 from scorer import MustKeepLost, Scorer
 from stub_service import StubTranscriptService
 
 from metrics import save as save_metrics
 
 from .orchestrator import EXIT_LOST, Orchestrator, RunConfig
-from .report import render, render_cost
+from .report import render, render_comparison, render_cost
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -55,6 +56,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--metrics", action="store_true",
         help="also print stage timing, throughput, and peak allocation",
+    )
+    parser.add_argument(
+        "--compare", action="store_true",
+        help="also print what the same question returns before and after"
+             " consolidation (FR-10)",
     )
     parser.add_argument(
         "--cost", action="store_true",
@@ -133,6 +139,13 @@ def main(argv: list[str] | None = None) -> int:
 
     render(log, scorer, show_metrics=args.metrics)
 
+    if args.compare:
+        for outcome in log.outcomes:
+            if outcome.comparison:
+                print()
+                print(f"### {outcome.fixture_id}")
+                render_comparison(outcome.comparison)
+
     cost = None
     if args.cost:
         # Built after the run, from what the run counted. Rates.load raises if
@@ -159,6 +172,11 @@ def main(argv: list[str] | None = None) -> int:
             aborted=log.aborted,
             exit_code=log.exit_code,
             cost=cost.as_dict() if cost is not None else None,
+            query_comparison={
+                outcome.fixture_id: summarize(outcome.comparison)
+                for outcome in log.outcomes
+                if outcome.comparison
+            },
         )
         print(f"  metrics written to {written}")
         print()

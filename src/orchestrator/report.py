@@ -18,6 +18,15 @@ from cost_meter import CostReport
 from fixture_store import PIPELINE, SCORER
 from model_adapter import UsageReport
 from metrics import RunMetrics
+from query import (
+    DEGRADED,
+    IMPROVED,
+    UNCHANGED,
+    DEFERRED,
+    VERDICTS,
+    SubjectComparison,
+    summarize,
+)
 from scorer import Scorer
 
 from .orchestrator import STAGES, FixtureOutcome, RunLog
@@ -235,6 +244,58 @@ def _break_even(report: CostReport) -> str:
             "the history it replaces"
         )
     return f"{sessions} sessions"
+
+
+def render_comparison(comparisons: list[SubjectComparison]) -> None:
+    """Print what the same question returns before and after (FR-10).
+
+    Degraded subjects are listed individually with the reading that is gone
+    and the reason the store recorded for it. A count on its own would say
+    that consolidation cost the store some answers without saying whether
+    anything was written down about why, which is the only part a reader can
+    act on.
+    """
+    counts = summarize(comparisons)
+    print()
+    print("=== FR-10: the same question, before and after ===")
+    print(f"  subjects queried   {counts['queries']}")
+    print("  taken from the original store, so no label was read to choose")
+    print("  which questions to ask")
+    print()
+    for verdict in VERDICTS:
+        print(f"  {verdict:<18} {counts['counts'][verdict]:>3}"
+              f"   {_MEANING[verdict]}")
+
+    degraded = [c for c in comparisons if c.verdict == DEGRADED]
+    if degraded:
+        print()
+        print("  no longer answerable, with what the store recorded")
+        for reason, count in counts["degraded_by_reason"].items():
+            print(f"    {reason:<32}{count:>4}")
+        print()
+        for comparison in degraded:
+            print(f"    {comparison.subject_key}")
+            for text, reason in zip(comparison.lost, comparison.reasons):
+                print(f"      was: {text}")
+                print(f"      why: {reason}")
+
+    print()
+    print(
+        f"  unaccounted for    {counts['unaccounted']:>3}"
+        f"   readings gone with no tombstone behind them"
+    )
+    print(
+        "  anything above zero would break the claim that copy-on-write with"
+    )
+    print("  tombstone deletion leaves every disappearance auditable (NFR-04)")
+
+
+_MEANING = {
+    IMPROVED: "several readings became one",
+    UNCHANGED: "both stores say the same thing",
+    DEFERRED: "left unsettled on purpose, and reported (FR-04)",
+    DEGRADED: "the store can no longer answer",
+}
 
 
 def render(log: RunLog, scorer: Scorer, show_metrics: bool = False) -> None:

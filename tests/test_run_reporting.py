@@ -256,3 +256,56 @@ def test_the_exit_codes_are_three_distinct_outcomes(capsys):
         capsys, ["--fixtures", "pilot-100", "--prune-threshold", "low"]
     )
     assert (ok, budget, lost) == (EXIT_OK, EXIT_BUDGET, EXIT_LOST)
+
+
+def test_the_comparison_names_the_four_verdicts(capsys):
+    """FR-10 on screen, with deferred kept separate from degraded."""
+    code, out = run_cli(capsys, ["--fixtures", "pilot-100", "--compare"])
+
+    assert code == 0
+    assert "=== FR-10: the same question, before and after ===" in out
+    assert "subjects queried   100" in out
+    for verdict in ("improved", "unchanged", "deferred", "degraded"):
+        assert f"  {verdict:<18}" in out
+
+
+def test_the_comparison_says_where_its_questions_came_from(capsys):
+    """A query set chosen from the labels would be chosen by the answers."""
+    _code, out = run_cli(capsys, ["--fixtures", "pilot-100", "--compare"])
+
+    assert "taken from the original store" in out
+
+
+def test_every_degraded_subject_shows_the_reading_and_the_reason(capsys):
+    """A count of lost answers is not actionable; the reading and reason are."""
+    _code, out = run_cli(capsys, ["--fixtures", "sample-001", "--compare"])
+
+    assert "      was: Remarked that the weather was warm." in out
+    assert "      why: no reuse value (reuse_value=none)" in out
+
+
+def test_the_comparison_reports_nothing_unaccounted_for(capsys):
+    """The copy-on-write claim, checked on output rather than only in a test."""
+    _code, out = run_cli(capsys, ["--fixtures", "pilot-100", "--compare"])
+
+    assert "unaccounted for      0" in out
+    assert "NFR-04" in out
+
+
+def test_a_run_without_the_compare_flag_prints_no_comparison(capsys):
+    """Opt-in, like timing and cost, so the default run stays short."""
+    _code, out = run_cli(capsys, ["--fixtures", "sample-001"])
+
+    assert "FR-10" not in out
+
+
+def test_the_saved_record_carries_the_comparison(capsys, tmp_path):
+    """A saved run has to hold both halves of the result, not just the loss."""
+    target = tmp_path / "run.json"
+    run_cli(capsys, ["--fixtures", "pilot-100", "--save", str(target)])
+
+    record = json.loads(target.read_text(encoding="utf-8"))
+    counts = record["query_comparison"]["pilot-100"]
+    assert counts["queries"] == 100
+    assert sum(counts["counts"].values()) == 100
+    assert counts["unaccounted"] == 0
