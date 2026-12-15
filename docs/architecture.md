@@ -1,8 +1,8 @@
 # KeepCheck Architecture Specification
 
-Version 0.1, December 2026. This document is the source of truth for module
+Version 0.2, December 2026. This document is the source of truth for module
 identifiers, requirement identifiers, and trust boundary names used across the
-project. Diagrams are in `../design/`.
+project. Diagrams are in `../design/`. Changes are recorded in section 9.
 
 ## 1. Overview
 
@@ -62,6 +62,7 @@ inside the pipeline.
 | FR-10 | The system answers the same queries from the pre- and post-consolidation stores for comparison                          |
 | FR-11 | The dashboard presents metrics and cost on one screen                                                                   |
 | FR-12 | The orchestrator enforces per-run token and iteration ceilings and aborts on breach                                     |
+| FR-13 | A claim is promoted to a fact only on corroboration by two independent sessions or an affirmed readback                 |
 
 ## 5. Non-functional requirements
 
@@ -109,3 +110,22 @@ detect.
 | Duplicate pair     | 20    | Merge into one       | Duplicate reduction               |
 | Noise              | 30    | Discard              | Noise pruning                     |
 | Must-keep          | 30    | Must survive         | Critical-information loss rate    |
+
+## 9. Change record
+
+| Version | Change | Effect on prior measurement |
+| ------- | ------------------------------------------- | --------------------------- |
+| 0.1 | Baselined in Unit 3 | — |
+| 0.2 | FR-13 added: promotion from claim to fact | None |
+
+FR-13 was promised in the Unit 2 proposal and the Unit 3 design but carried no
+identifier, so the code implementing it would have cited a requirement this
+document did not hold. The addition is additive: FR-01 to FR-12 are unchanged,
+no interface is altered, and every figure measured under version 0.1 stands.
+
+The transcript contract was deliberately not reopened to carry it. Whether an
+agent read a statement back and the caller affirmed it is recorded by the
+system the agent checked the statement against, not by a transcript, so it
+arrives in its own fixture channel. Reopening the contract would have forced a
+major version increment and, by the contract's own terms, a re-run of every
+measurement taken under 1.0.0.
