@@ -1,0 +1,33 @@
+# Anything the image must not inherit from this machine.
+#
+# The virtual environment is the important one: it holds Windows binaries and
+# an interpreter path from the host, and copying it in would give the
+# container a broken Python that shadows the one the image installed. The rest
+# is noise that would invalidate the build cache on every commit.
+
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+.git/
+.github/
+
+# Ad-hoc run outputs. The baselines are kept, because an image that cannot
+# show the measurement it reproduces is harder to check, not easier.
+results/*.json
+results/_runs/
+
+# Secrets, which are not in the repository and must not reach the image by
+# any other route either (NFR-05).
+.env
+.env.*
+*.key
+
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
