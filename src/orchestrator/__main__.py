@@ -1,0 +1,104 @@
+# Orchestrator CLI (M1): one run from the command line, with ceilings.
+"""Command-line entry point for a run.
+
+    python run_pipeline.py --fixtures all
+    python run_pipeline.py --fixtures sample-002 --token-ceiling 1
+
+The second form is the one worth trying. It sets a ceiling no run can stay
+under, so the abort path that FR-12 specifies actually executes and reports a
+non-zero exit code, rather than being a branch nobody has ever taken.
+
+The model is FakeModelAdapter, so a run needs no API key, no network, and no
+budget, and it prints the same figures every time.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+
+from fixture_store import SCORER, FixtureStore
+from extractor import Extractor
+from model_adapter import FakeModelAdapter
+from scorer import Scorer
+from stub_service import StubTranscriptService
+
+from .orchestrator import Orchestrator, RunConfig
+from .report import render
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """Read the run configuration off the command line."""
+    parser = argparse.ArgumentParser(
+        prog="run_pipeline.py",
+        description="Run the consolidation pipeline over the fixtures (M1).",
+    )
+    parser.add_argument(
+        "--fixtures", default="all",
+        help="'all', or a comma-separated list of fixture ids",
+    )
+    parser.add_argument(
+        "--prune-threshold", default=None,
+        help="reuse level at or below which an item is pruned (FR-05, NFR-08)",
+    )
+    parser.add_argument(
+        "--token-ceiling", type=int, default=None,
+        help="abort the run once this many tokens have crossed B4 (FR-12)",
+    )
+    parser.add_argument(
+        "--iteration-ceiling", type=int, default=None,
+        help="abort the run once this many model calls have been made (FR-12)",
+    )
+    parser.add_argument(
+        "--root", default=".", help="repository root holding fixtures/",
+    )
+    return parser.parse_args(argv)
+
+
+def build(root: str) -> tuple[FixtureStore, Orchestrator, Scorer]:
+    """Wire the modules together. The adapter is shared across the run.
+
+    One adapter for the whole run, because FR-12 sets its ceilings per run
+    rather than per fixture. A fresh adapter for each fixture would reset the
+    meter and a ceiling would never be reached.
+    """
+    store = FixtureStore(root)
+    canned: dict[str, list[dict]] = {}
+    for fixture_id in store.list_fixture_ids():
+        canned.update(store.load_model_responses(fixture_id))
+
+    service = StubTranscriptService(store)
+    scorer = Scorer(FixtureStore(root, identity=SCORER))
+    extractor = Extractor(FakeModelAdapter(canned))
+    return store, Orchestrator(store, service, scorer, extractor), scorer
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Run the pipeline and return the process exit code."""
+    args = parse_args(argv)
+    store, orchestrator, scorer = build(args.root)
+
+    if args.fixtures == "all":
+        fixture_ids = tuple(store.list_fixture_ids())
+    else:
+        fixture_ids = tuple(
+            part.strip() for part in args.fixtures.split(",") if part.strip()
+        )
+
+    overrides = {}
+    if args.prune_threshold is not None:
+        overrides["prune_threshold"] = args.prune_threshold
+    config = RunConfig(
+        fixture_ids=fixture_ids,
+        token_ceiling=args.token_ceiling,
+        iteration_ceiling=args.iteration_ceiling,
+        **overrides,
+    )
+
+    log = orchestrator.run(config)
+    render(log, scorer)
+    return log.exit_code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

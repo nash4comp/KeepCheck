@@ -37,6 +37,18 @@ class Extractor:
     def __init__(self, adapter: ModelAdapter) -> None:
         self._adapter = adapter
 
+    @property
+    def adapter(self) -> ModelAdapter:
+        """The boundary this extractor calls through, for the orchestrator.
+
+        Exposed read-only because the control module (M1) has to read the
+        adapter's usage meter to hold a run to its token ceiling (FR-12), and
+        the adapter is where that meter lives. Extraction itself still goes
+        through the private reference, so nothing can swap the boundary out
+        mid-run.
+        """
+        return self._adapter
+
     def extract(self, transcript: dict) -> list[dict]:
         """Return the candidate claims in one transcript, with provenance."""
         session_id = transcript["session_id"]

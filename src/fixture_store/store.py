@@ -27,6 +27,15 @@ from pathlib import Path
 TRANSCRIPTS_DIR = "fixtures/transcripts"
 LABELS_DIR = "fixtures/labels"
 
+# What a model would classify in each session, held beside the transcripts and
+# readable by the pipeline identity. This is not the answer key. It carries the
+# four classification keys a provider would return and says nothing about which
+# items are marked must-keep, which reading of a contradiction is current, or
+# what class the fixture planted an item as. Those stay in LABELS_DIR, where the
+# pipeline cannot reach them (NFR-06). Keeping the stand-in responses here is
+# what lets the fixture grow past the handful a literal in a script can hold.
+MODEL_RESPONSES_DIR = "fixtures/model_responses"
+
 PIPELINE = "pipeline"
 SCORER = "scorer"
 IDENTITIES = (PIPELINE, SCORER)
@@ -46,6 +55,7 @@ class FixtureStore:
         self.root = Path(root).resolve()
         self._transcripts = (self.root / TRANSCRIPTS_DIR).resolve()
         self._labels = (self.root / LABELS_DIR).resolve()
+        self._responses = (self.root / MODEL_RESPONSES_DIR).resolve()
 
     def guard(self, path: Path | str) -> Path:
         """Return the resolved path, or refuse it if this identity may not read it."""
@@ -69,6 +79,17 @@ class FixtureStore:
     def load_label_fixture(self, fixture_id: str) -> dict:
         """Load one label fixture by id. Refused unless the identity is scorer."""
         return self.open_json(self._labels / f"{fixture_id}.labels.json")
+
+    def load_model_responses(self, fixture_id: str) -> dict[str, list[dict]]:
+        """Load the stand-in model responses for one fixture, keyed by session.
+
+        Returns an empty mapping when the fixture has no response file, so a
+        transcript can exist before its classifications do.
+        """
+        path = self._responses / f"{fixture_id}.responses.json"
+        if not path.exists():
+            return {}
+        return self.open_json(path)["sessions"]
 
     def list_fixture_ids(self) -> list[str]:
         """Return the transcript fixture ids present, in sorted order."""

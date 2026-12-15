@@ -32,15 +32,60 @@ judgment of equivalence is the model's; the consequence of it is not.
 
 from __future__ import annotations
 
+import json
 import os
+from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
 
 CLAIM_KEYS = ("subject_key", "value", "canonical_value", "reuse_value")
 REUSE_VALUES = ("high", "low", "none")
 
+# Characters per token, used to size a prompt or a response without calling a
+# provider. Four is the ratio commonly quoted for English prose and it is an
+# approximation, not a measurement: a real tokenizer splits on subwords and
+# would differ, most of all on the unconventional transcriptions this project
+# deliberately includes. Every figure derived from it is therefore reported as
+# a rate-card estimate from an approximate token count, never as billed cost.
+# Validating the approximation against a provider response is a separate step
+# and is recorded as a limitation until it happens.
+CHARS_PER_TOKEN = 4
+
 
 class SchemaViolation(ValueError):
     """Raised when a model response does not match the claim schema."""
+
+
+def count_tokens(text: str) -> int:
+    """Approximate the token count of a string. See CHARS_PER_TOKEN."""
+    return -(-len(text) // CHARS_PER_TOKEN)  # ceiling division
+
+
+@dataclass(frozen=True)
+class UsageReport:
+    """What one or more classification calls consumed.
+
+    Counted from the text that actually crossed the boundary, so the token
+    figures scale with real prompts and real responses even when the response
+    came from the fake. The unit price applied to them is published, not
+    observed, which is why cost is called an estimate wherever it is reported.
+    """
+
+    calls: int = 0
+    input_tokens: int = 0
+    output_tokens: int = 0
+
+    @property
+    def total_tokens(self) -> int:
+        """Input and output together, which is what a ceiling is set against."""
+        return self.input_tokens + self.output_tokens
+
+    def __add__(self, other: "UsageReport") -> "UsageReport":
+        """Accumulate usage across calls."""
+        return UsageReport(
+            calls=self.calls + other.calls,
+            input_tokens=self.input_tokens + other.input_tokens,
+            output_tokens=self.output_tokens + other.output_tokens,
+        )
 
 
 @runtime_checkable
@@ -49,6 +94,10 @@ class ModelAdapter(Protocol):
 
     def classify(self, transcript: dict) -> list[dict]:
         """Return candidate claims, each carrying every key in CLAIM_KEYS."""
+        ...
+
+    def usage(self) -> UsageReport:
+        """Return everything this adapter has consumed so far."""
         ...
 
 
@@ -99,6 +148,7 @@ class FakeModelAdapter:
 
     def __init__(self, canned: dict[str, list[dict]]) -> None:
         self._canned = canned
+        self._usage = UsageReport()
 
     def classify(self, transcript: dict) -> list[dict]:
         """Return the canned claims for this transcript, or an empty list.
@@ -107,9 +157,25 @@ class FakeModelAdapter:
         session id and the id of the fixture it came from, and extraction runs
         once per session, so keying on the fixture would hand every session of
         a fixture the same claims.
+
+        Usage is counted from the text on both sides of the call: the prompt
+        is the transcript a provider would have been sent, and the response is
+        the claim list a provider would have returned. The claims are canned,
+        but their size is representative, so a ceiling set here constrains the
+        same quantity it would constrain against a live provider.
         """
         key = transcript.get("session_id") or transcript.get("fixture_id")
-        return validate_claims(self._canned.get(key, []))
+        claims = validate_claims(self._canned.get(key, []))
+        self._usage += UsageReport(
+            calls=1,
+            input_tokens=count_tokens(json.dumps(transcript, sort_keys=True)),
+            output_tokens=count_tokens(json.dumps(claims, sort_keys=True)),
+        )
+        return claims
+
+    def usage(self) -> UsageReport:
+        """Return everything this adapter has consumed so far."""
+        return self._usage
 
 
 class ApiModelAdapter:
@@ -128,6 +194,7 @@ class ApiModelAdapter:
     def __init__(self, model: str, api_key_env: str = "ANTHROPIC_API_KEY") -> None:
         self.model = model
         self.api_key_env = api_key_env
+        self._usage = UsageReport()
 
     def classify(self, transcript: dict) -> list[dict]:
         """Classify one transcript by calling the provider."""
@@ -140,3 +207,12 @@ class ApiModelAdapter:
         raise NotImplementedError(
             "the provider call is deferred to Unit 6; Unit 5 runs on FakeModelAdapter"
         )
+
+    def usage(self) -> UsageReport:
+        """Return everything this adapter has consumed so far.
+
+        Stays empty while the provider call is unimplemented. When it lands,
+        this reports the counts the provider returned rather than the estimate
+        in count_tokens, which is what makes the two comparable.
+        """
+        return self._usage
