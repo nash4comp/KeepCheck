@@ -203,6 +203,6 @@ def test_the_report_names_every_metric(scorer, clean, clean_tombstones):
         "critical information loss",
         "loss by stratum",
         "conventional_transcription",
-        "subjects left for review",
+        "claims left for review",
     ):
         assert line in report

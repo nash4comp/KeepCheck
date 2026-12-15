@@ -20,7 +20,7 @@ import pytest
 
 from cost_meter import CostReport, Rates, RatesUnavailable
 from model_adapter import UsageReport
-from orchestrator import render_cost
+from orchestrator import EXIT_BUDGET, EXIT_LOST, EXIT_OK, render_cost
 from orchestrator.__main__ import main
 
 
@@ -53,7 +53,10 @@ def test_a_declined_subject_is_not_printed_as_a_deletion(capsys):
     review_heading = "left for review, no reading touched (FR-04)"
     assert review_heading in out
     assert "tombstones" not in out.split(review_heading)[0].splitlines()[-1]
-    assert "subjects left for review           2" in out
+    # Claims, not subjects: one unsettlable subject leaves both readings for
+    # review. The old wording read as either at one subject and plainly wrong
+    # once pilot-100 declined four of them.
+    assert "claims left for review             2" in out
 
 
 def test_a_class_with_nothing_planted_is_not_printed_as_zero(capsys):
@@ -101,11 +104,16 @@ def test_a_named_fixture_runs_alone(capsys):
 
 
 def test_the_prune_threshold_reaches_the_run(capsys):
-    """A threshold that destroys a must-keep item fails the run, loudly."""
-    from scorer import MustKeepLost
+    """A threshold that destroys a must-keep item fails the run, loudly.
 
-    with pytest.raises(MustKeepLost):
-        run_cli(capsys, ["--prune-threshold", "high"])
+    The scorer still raises; M1 now catches it and reports it. "Loudly" is a
+    non-zero exit and a named reason, not a stack trace, because this outcome
+    is the one the NFR-08 sweep is looking for rather than a defect.
+    """
+    code, out = run_cli(capsys, ["--prune-threshold", "high"])
+
+    assert code == EXIT_LOST
+    assert "must-keep item(s) did not survive" in out
 
 
 def test_the_cost_estimate_prints_the_source_of_its_prices(capsys):
@@ -206,3 +214,45 @@ def test_a_run_that_never_pays_for_itself_says_so_in_words(capsys):
     assert "never at this size" in out
     assert "per session       not applicable" in out
     assert "-300 tokens" in out
+
+
+def test_a_lost_must_keep_item_is_reported_not_raised(capsys):
+    """NFR-08's measurement, as output a reader can use.
+
+    Raising is the right behavior inside the scorer: no score may be reported
+    over a destroyed caller record. But a traceback tells a reader the program
+    broke, when what happened is the documented outcome of raising the prune
+    threshold. The run still fails; it fails legibly.
+    """
+    code, out = run_cli(
+        capsys, ["--fixtures", "pilot-100", "--prune-threshold", "low"]
+    )
+
+    assert code == EXIT_LOST
+    assert "=== M1: run stopped (FR-08, NFR-08) ===" in out
+    assert "prune threshold    low" in out
+    assert "must-keep item(s) did not survive" in out
+
+
+def test_a_stopped_run_says_nothing_was_physically_removed(capsys):
+    """A failed run must not read as data loss. The tombstones are still there."""
+    _code, out = run_cli(
+        capsys, ["--fixtures", "pilot-100", "--prune-threshold", "low"]
+    )
+
+    assert "nothing was physically removed" in out
+    assert "FR-06, NFR-04" in out
+
+
+def test_the_exit_codes_are_three_distinct_outcomes(capsys):
+    """Finished, stopped by a ceiling, stopped by a loss. A script reads these."""
+    assert {EXIT_OK, EXIT_BUDGET, EXIT_LOST} == {0, 1, 2}
+
+    ok, _out = run_cli(capsys, ["--fixtures", "sample-001"])
+    budget, _out = run_cli(
+        capsys, ["--fixtures", "sample-001", "--token-ceiling", "1"]
+    )
+    lost, _out = run_cli(
+        capsys, ["--fixtures", "pilot-100", "--prune-threshold", "low"]
+    )
+    assert (ok, budget, lost) == (EXIT_OK, EXIT_BUDGET, EXIT_LOST)

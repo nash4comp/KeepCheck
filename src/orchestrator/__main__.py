@@ -21,12 +21,12 @@ from cost_meter import DEFAULT_RATES_PATH, CostReport, Rates
 from fixture_store import SCORER, FixtureStore
 from extractor import Extractor
 from model_adapter import FakeModelAdapter
-from scorer import Scorer
+from scorer import MustKeepLost, Scorer
 from stub_service import StubTranscriptService
 
 from metrics import save as save_metrics
 
-from .orchestrator import Orchestrator, RunConfig
+from .orchestrator import EXIT_LOST, Orchestrator, RunConfig
 from .report import render, render_cost
 
 
@@ -114,7 +114,23 @@ def main(argv: list[str] | None = None) -> int:
         **overrides,
     )
 
-    log = orchestrator.run(config)
+    try:
+        log = orchestrator.run(config)
+    except MustKeepLost as lost:
+        # Reported, not re-raised as a traceback. This is the outcome NFR-08
+        # is measured by: a threshold one notch above the default destroys
+        # caller records, and the run has to say so legibly rather than
+        # print a stack. Nothing was physically removed either way (FR-06).
+        print()
+        print("=== M1: run stopped (FR-08, NFR-08) ===")
+        print(f"  prune threshold    {config.prune_threshold}")
+        print(f"  LOST               {lost}")
+        print("  nothing was physically removed; the tombstones in the")
+        print("  consolidated copy record every deletion (FR-06, NFR-04)")
+        print(f"  exit code          {EXIT_LOST}")
+        print()
+        return EXIT_LOST
+
     render(log, scorer, show_metrics=args.metrics)
 
     cost = None

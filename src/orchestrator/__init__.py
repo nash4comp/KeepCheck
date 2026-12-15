@@ -1,6 +1,7 @@
 # Orchestrator package (M1). Stage order and per-run ceilings. Not in the data path.
 from .orchestrator import (
     EXIT_BUDGET,
+    EXIT_LOST,
     EXIT_OK,
     STAGES,
     FixtureOutcome,
@@ -14,6 +15,7 @@ from .report import render, render_cost, render_outcome
 
 __all__ = [
     "EXIT_BUDGET",
+    "EXIT_LOST",
     "EXIT_OK",
     "STAGES",
     "FixtureOutcome",

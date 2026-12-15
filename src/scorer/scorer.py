@@ -126,7 +126,10 @@ class Scorer:
             f"    {stratum:<32} {self._show(rate)}"
             for stratum, rate in scores["loss_by_stratum"].items()
         ]
-        lines.append(f"  {'subjects left for review':<34} {scores['needs_review']}")
+        # Claims, not subjects. One unsettlable subject leaves every reading
+        # of it for review, so the two counts differ as soon as more than one
+        # subject is involved. At one subject the old wording read as either.
+        lines.append(f"  {'claims left for review':<34} {scores['needs_review']}")
         return "\n".join(lines)
 
     @staticmethod

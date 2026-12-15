@@ -57,6 +57,11 @@ STAGES = (
 
 EXIT_OK = 0
 EXIT_BUDGET = 1
+# A lost must-keep item is a stated outcome, not a crash. The scorer raises so
+# that no score can be reported over a destroyed caller record, and M1 turns
+# that into an exit code because the threshold sweep that NFR-08 is measured
+# with expects to reach it.
+EXIT_LOST = 2
 
 
 @dataclass(frozen=True)
