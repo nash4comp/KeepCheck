@@ -87,6 +87,19 @@ class UsageReport:
             output_tokens=self.output_tokens + other.output_tokens,
         )
 
+    def __sub__(self, other: "UsageReport") -> "UsageReport":
+        """What was spent between two readings of the same meter.
+
+        A caller that wants to attribute spend to a stage has to measure it as
+        a difference, because no module below the orchestrator knows that it is
+        being metered.
+        """
+        return UsageReport(
+            calls=self.calls - other.calls,
+            input_tokens=self.input_tokens - other.input_tokens,
+            output_tokens=self.output_tokens - other.output_tokens,
+        )
+
 
 @runtime_checkable
 class ModelAdapter(Protocol):

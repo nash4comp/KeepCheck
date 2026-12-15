@@ -14,8 +14,13 @@ a guard on the exit code, which is the one part of the output a script reads.
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
+from cost_meter import CostReport, Rates, RatesUnavailable
+from model_adapter import UsageReport
+from orchestrator import render_cost
 from orchestrator.__main__ import main
 
 
@@ -101,3 +106,103 @@ def test_the_prune_threshold_reaches_the_run(capsys):
 
     with pytest.raises(MustKeepLost):
         run_cli(capsys, ["--prune-threshold", "high"])
+
+
+def test_the_cost_estimate_prints_the_source_of_its_prices(capsys):
+    """A price a reader cannot check is not evidence.
+
+    The URL and the date it was read go on screen beside the figures, not into
+    a config file the reader of a report never opens.
+    """
+    code, out = run_cli(capsys, ["--fixtures", "sample-001", "--cost"])
+
+    assert code == 0
+    assert "=== M9: cost estimate (FR-09) ===" in out
+    assert "source           https://" in out
+    assert "retrieved        2026-" in out
+
+
+def test_the_cost_output_says_it_is_an_estimate(capsys):
+    """Nothing here was billed, and the output has to admit it."""
+    _code, out = run_cli(capsys, ["--fixtures", "sample-001", "--cost"])
+
+    assert "rate-card estimate" in out
+    assert "no provider call has ever been billed here" in out
+
+
+def test_the_deterministic_stages_are_priced_at_nothing(capsys):
+    """The design claim, on screen: only M4 spends.
+
+    A reader who takes "the rules decide without a model" on trust has only the
+    prose. This line is the same claim with a number against it.
+    """
+    _code, out = run_cli(capsys, ["--fixtures", "sample-001", "--cost"])
+
+    assert "what each stage spent" in out
+    for module in ("M5", "M6", "M7"):
+        assert f"    {module}  " in out
+    assert "only M4 crosses the model boundary" in out
+
+
+def test_a_run_without_the_cost_flag_prints_no_price(capsys):
+    """Cost is opt-in, so the default output stays what Unit 5 photographed."""
+    _code, out = run_cli(capsys, ["--fixtures", "sample-001"])
+
+    assert "M9" not in out
+    assert "break even" not in out
+
+
+def test_a_missing_rate_card_stops_the_run_rather_than_guessing(
+    capsys, tmp_path
+):
+    """No price, no cost line. The run fails instead of inventing one."""
+    with pytest.raises(RatesUnavailable):
+        run_cli(capsys, [
+            "--fixtures", "sample-001",
+            "--cost",
+            "--rates", str(tmp_path / "absent.json"),
+        ])
+
+
+def test_the_saved_record_carries_the_cost_and_its_basis(capsys, tmp_path):
+    """A saved run can be read months later, so the basis travels with it."""
+    target = tmp_path / "run.json"
+    run_cli(capsys, [
+        "--fixtures", "sample-001", "--cost", "--save", str(target),
+    ])
+
+    record = json.loads(target.read_text(encoding="utf-8"))
+    assert record["cost"]["break_even_sessions"] is not None
+    assert "estimate" in record["cost"]["basis"]
+    assert record["cost"]["rate_source"].startswith("https://")
+
+
+def test_a_saved_run_without_the_cost_flag_records_no_cost(capsys, tmp_path):
+    """Absent, not zero. A run that was not priced has no price."""
+    target = tmp_path / "run.json"
+    run_cli(capsys, ["--fixtures", "sample-001", "--save", str(target)])
+
+    assert json.loads(target.read_text(encoding="utf-8"))["cost"] is None
+
+
+def test_a_run_that_never_pays_for_itself_says_so_in_words(capsys):
+    """Not a large session count. The distinction is the whole point.
+
+    A store no smaller than the history it replaces is never recovered, and a
+    reader shown "9999 sessions" would read a slow payback where there is none.
+    """
+    render_cost(
+        CostReport(
+            rates=Rates.load("config/rates.json"),
+            usage=UsageReport(calls=1, input_tokens=100, output_tokens=10),
+            sessions=0,
+            baseline_tokens_per_session=100,
+            memory_tokens_per_session=400,
+        ),
+        {},
+    )
+    out = capsys.readouterr().out
+
+    assert "never at this size" in out
+    assert "per session       not applicable" in out
+    assert "-300 tokens" in out

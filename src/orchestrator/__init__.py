@@ -10,7 +10,7 @@ from .orchestrator import (
     StageRecord,
     all_fixtures,
 )
-from .report import render, render_outcome
+from .report import render, render_cost, render_outcome
 
 __all__ = [
     "EXIT_BUDGET",
@@ -23,5 +23,6 @@ __all__ = [
     "StageRecord",
     "all_fixtures",
     "render",
+    "render_cost",
     "render_outcome",
 ]

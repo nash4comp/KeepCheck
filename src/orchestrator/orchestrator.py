@@ -32,6 +32,7 @@ from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Callable
 
 from consolidator import Consolidator, merge_duplicates, resolve_contradictions
+from cost_meter import memory_tokens, transcript_tokens
 from metrics import MetricsCollector, RunMetrics
 from model_adapter import UsageReport
 from pruner import DEFAULT_THRESHOLD, Pruner
@@ -106,6 +107,16 @@ class RunLog:
     metrics: RunMetrics = field(default_factory=RunMetrics)
     iterations: int = 0
     abort_reason: str | None = None
+    # The two sides of FR-09's break-even question, counted while the run has
+    # the text in hand. Counting them afterwards would mean reading the
+    # fixtures a second time and risking a different answer.
+    baseline_tokens: int = 0
+    memory_tokens: int = 0
+    # Usage charged to each stage, so the report can say where the money went
+    # rather than only how much there was. Expected to be zero everywhere but
+    # M4: a stage that touches no model has nothing to charge, and showing
+    # that on screen is the point of measuring it per stage.
+    stage_usage: dict[str, UsageReport] = field(default_factory=dict)
 
     @property
     def aborted(self) -> bool:
@@ -217,9 +228,10 @@ class Orchestrator:
         )
 
         self._collector.count(sessions=len(sessions))
-        self._stage(outcome, 0, lambda: {"transcripts": [
+        transcripts = self._stage(outcome, 0, lambda: {"transcripts": [
             self._service.get_transcript(session_id) for session_id in sessions
-        ]})
+        ]}, log)["transcripts"]
+        log.baseline_tokens += transcript_tokens(transcripts)
 
         claims: list[dict] = []
 
@@ -233,18 +245,18 @@ class Orchestrator:
                 self._charge(log, config, outcome)
             return {"claims": claims}
 
-        self._stage(outcome, 1, extract)
+        self._stage(outcome, 1, extract, log)
         self._collector.count(claims=len(claims))
 
         self._stage(outcome, 2, lambda: {"rulings":
-            merge_duplicates(claims) + resolve_contradictions(claims)})
+            merge_duplicates(claims) + resolve_contradictions(claims)}, log)
 
         pruner = Pruner(threshold=config.prune_threshold)
-        self._stage(outcome, 3, lambda: {"rulings": pruner.prune(claims)})
+        self._stage(outcome, 3, lambda: {"rulings": pruner.prune(claims)}, log)
 
         if self._work_area is not None:
             outcome.reached_end = self._apply_and_score(
-                outcome, fixture_id, claims, pruner, self._work_area
+                outcome, fixture_id, claims, pruner, self._work_area, log
             )
         else:
             # Creating and removing the work area is charged as overhead, not
@@ -256,7 +268,7 @@ class Orchestrator:
                 work_area = work_area_context.name
             try:
                 outcome.reached_end = self._apply_and_score(
-                    outcome, fixture_id, claims, pruner, work_area
+                    outcome, fixture_id, claims, pruner, work_area, log
                 )
             finally:
                 with self._collector.overhead():
@@ -270,6 +282,7 @@ class Orchestrator:
         claims: list[dict],
         pruner: Pruner,
         work_area: str,
+        log: RunLog,
     ) -> bool:
         """M7 and M8. Separated so the work area can be real or temporary."""
         def apply() -> dict:
@@ -281,7 +294,8 @@ class Orchestrator:
                 "tombstones": adapter.tombstones(),
             }
 
-        applied = self._stage(outcome, 4, apply)
+        applied = self._stage(outcome, 4, apply, log)
+        log.memory_tokens += memory_tokens(applied["items"])
 
         def measure() -> dict:
             scores = self._scorer.score(
@@ -290,22 +304,36 @@ class Orchestrator:
             )
             return {"scores": scores}
 
-        outcome.scores = self._stage(outcome, 5, measure)["scores"]
+        outcome.scores = self._stage(outcome, 5, measure, log)["scores"]
         return True
 
     def _stage(
-        self, outcome: FixtureOutcome, index: int, work: Callable[[], dict]
+        self,
+        outcome: FixtureOutcome,
+        index: int,
+        work: Callable[[], dict],
+        log: RunLog,
     ) -> dict:
-        """Run one stage, time it, and record it in the order it ran.
+        """Run one stage, time it, charge its usage, and record it in order.
 
         The work is passed in rather than performed by the caller so that the
         clock starts and stops around the stage itself and not around the
         bookkeeping. A stage that raises is still timed and still recorded,
         which is what lets an aborted run report where its time went.
+
+        Usage is taken as a difference across the stage rather than reported by
+        the stage, because no stage below M1 knows it is being metered.
         """
         module, title, requirement = STAGES[index]
-        with self._collector.stage(module, requirement):
-            payload = work()
+        before = self._extractor.adapter.usage()
+        try:
+            with self._collector.stage(module, requirement):
+                payload = work()
+        finally:
+            spent = self._extractor.adapter.usage() - before
+            log.stage_usage[module] = log.stage_usage.get(
+                module, UsageReport()
+            ) + spent
         outcome.stages.append(StageRecord(
             module=module, title=title, requirement=requirement, payload=payload
         ))

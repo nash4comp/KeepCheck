@@ -221,3 +221,66 @@ def test_a_fixture_without_canned_responses_yields_no_claims(repo_root):
     """
     store = FixtureStore(repo_root)
     assert store.load_model_responses("no-such-fixture") == {}
+
+
+def test_all_model_spend_is_charged_to_one_stage(build):
+    """Only M4 crosses B4, so only M4 may carry a token charge.
+
+    This is the design claim priced. If a deterministic stage ever showed a
+    charge, something below M1 would have reached the model, and the claim that
+    the rules decide without one would be false.
+    """
+    _store, orchestrator = build()
+    log = orchestrator.run(RunConfig(fixture_ids=("sample-001",)))
+
+    charged = {
+        module: usage.total_tokens
+        for module, usage in log.stage_usage.items()
+        if usage.total_tokens
+    }
+    assert list(charged) == ["M4"]
+    assert charged["M4"] == log.usage.total_tokens
+
+
+def test_stage_usage_covers_every_stage_a_run_reached(build):
+    """A stage that spent nothing is recorded as zero, not left out.
+
+    A missing stage and a free stage would print the same way otherwise, and
+    the free stages are the finding.
+    """
+    _store, orchestrator = build()
+    log = orchestrator.run(RunConfig(fixture_ids=("sample-001",)))
+
+    assert [module for module, _title, _req in STAGES] == list(log.stage_usage)
+
+
+def test_a_run_counts_both_sides_of_the_break_even_question(build):
+    """The raw history and the consolidated store are both measured.
+
+    Counting them after the run would mean reading the fixtures again, and a
+    second read is a second chance to get a different answer.
+    """
+    _store, orchestrator = build()
+    log = orchestrator.run(RunConfig(fixture_ids=("sample-001",)))
+
+    assert log.baseline_tokens > 0
+    assert log.memory_tokens > 0
+    assert log.memory_tokens < log.baseline_tokens
+
+
+def test_an_aborted_run_charges_only_the_stages_it_ran(build):
+    """A run stopped at M4 has nothing to charge to M5 and beyond."""
+    _store, orchestrator = build()
+    log = orchestrator.run(
+        RunConfig(fixture_ids=("sample-001",), token_ceiling=1)
+    )
+
+    assert log.aborted
+    assert "M7" not in log.stage_usage
+    assert log.stage_usage["M4"].total_tokens > 0
+
+
+def test_usage_subtraction_reads_a_meter_between_two_points():
+    """Stage attribution is a difference, so the difference has to be right."""
+    spent = UsageReport(3, 300, 30) - UsageReport(1, 100, 10)
+    assert spent == UsageReport(2, 200, 20)

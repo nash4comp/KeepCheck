@@ -14,11 +14,13 @@ which of the two moved.
 
 from __future__ import annotations
 
+from cost_meter import CostReport
 from fixture_store import PIPELINE, SCORER
+from model_adapter import UsageReport
 from metrics import RunMetrics
 from scorer import Scorer
 
-from .orchestrator import FixtureOutcome, RunLog
+from .orchestrator import STAGES, FixtureOutcome, RunLog
 
 
 def heading(text: str) -> None:
@@ -157,6 +159,82 @@ def _covered(metrics: RunMetrics) -> float:
 def _rate(value: float | None) -> str:
     """How a rate prints when the run was too fast to divide."""
     return "too fast to measure" if value is None else f"{value:.1f}"
+
+
+def render_cost(report: CostReport, stage_usage: dict) -> None:
+    """Print the cost estimate, with the source of its prices on screen.
+
+    The rate card and the date it was read are printed beside the figures
+    rather than left in a config file, because a cost without a citable price
+    cannot be checked by whoever reads the report.
+    """
+    rates = report.rates
+    print()
+    print("=== M9: cost estimate (FR-09) ===")
+    print(f"  model              {rates.model}")
+    print(
+        f"  published rate     {rates.currency} {rates.input_per_million}"
+        f" / M in, {rates.output_per_million} / M out"
+    )
+    print(f"    source           {rates.source_url}")
+    print(f"    retrieved        {rates.retrieved}")
+    print(f"  model calls        {report.usage.calls}")
+    print(
+        f"  tokens            {report.usage.total_tokens:>8}"
+        f"  (in {report.usage.input_tokens}, out {report.usage.output_tokens})"
+    )
+    print()
+    print("  what each stage spent")
+    for module, _title, requirement in STAGES:
+        spent = stage_usage.get(module, UsageReport())
+        print(
+            f"    {module:<4}{requirement:<18}{spent.total_tokens:>8} tokens"
+            f"   {_money(rates.cost(spent), rates.currency)}"
+        )
+    print(
+        "    only M4 crosses the model boundary; the stages that decide what "
+        "is"
+    )
+    print("    kept and what is buried cost nothing to run")
+    print()
+    print(f"  consolidation     {_money(report.total_cost, rates.currency)}")
+    print(
+        f"  per session       {_money(report.cost_per_session, rates.currency)}"
+    )
+    print()
+    print("  what a session reads, with and without consolidated memory")
+    print(f"    raw history     {report.baseline_tokens_per_session:>8} tokens")
+    print(f"    memory store    {report.memory_tokens_per_session:>8} tokens")
+    print(f"    saved           {report.tokens_saved_per_session:>8} tokens")
+    print(
+        f"    worth           "
+        f"{_money(report.saving_per_session, rates.currency)} per session"
+    )
+    print(f"  break even        {_break_even(report)}")
+    print()
+    print(
+        "  basis              rate-card estimate over approximate token "
+        "counts;"
+    )
+    print("                     no provider call has ever been billed here")
+
+
+def _money(value: float | None, currency: str) -> str:
+    """Prices below a cent still have to be legible."""
+    if value is None:
+        return "not applicable"
+    return f"{currency} {value:.6f}"
+
+
+def _break_even(report: CostReport) -> str:
+    """How break-even prints when consolidation never pays for itself."""
+    sessions = report.break_even_sessions
+    if sessions is None:
+        return (
+            "never at this size; consolidated memory is not smaller than "
+            "the history it replaces"
+        )
+    return f"{sessions} sessions"
 
 
 def render(log: RunLog, scorer: Scorer, show_metrics: bool = False) -> None:

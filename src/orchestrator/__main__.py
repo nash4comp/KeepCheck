@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import sys
 
+from cost_meter import DEFAULT_RATES_PATH, CostReport, Rates
 from fixture_store import SCORER, FixtureStore
 from extractor import Extractor
 from model_adapter import FakeModelAdapter
@@ -26,7 +27,7 @@ from stub_service import StubTranscriptService
 from metrics import save as save_metrics
 
 from .orchestrator import Orchestrator, RunConfig
-from .report import render
+from .report import render, render_cost
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -54,6 +55,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--metrics", action="store_true",
         help="also print stage timing, throughput, and peak allocation",
+    )
+    parser.add_argument(
+        "--cost", action="store_true",
+        help="also print the rate-card cost estimate and break-even (FR-09)",
+    )
+    parser.add_argument(
+        "--rates", default=DEFAULT_RATES_PATH, metavar="PATH",
+        help="published rate card to price this run against",
     )
     parser.add_argument(
         "--save", default=None, metavar="PATH",
@@ -108,6 +117,20 @@ def main(argv: list[str] | None = None) -> int:
     log = orchestrator.run(config)
     render(log, scorer, show_metrics=args.metrics)
 
+    cost = None
+    if args.cost:
+        # Built after the run, from what the run counted. Rates.load raises if
+        # the card is missing or unpriced, so the run cannot end by printing a
+        # cost with no source behind it.
+        cost = CostReport(
+            rates=Rates.load(args.rates),
+            usage=log.usage,
+            sessions=log.metrics.sessions,
+            baseline_tokens_per_session=log.baseline_tokens,
+            memory_tokens_per_session=log.memory_tokens,
+        )
+        render_cost(cost, log.stage_usage)
+
     if args.save is not None:
         written = save_metrics(
             log.metrics,
@@ -119,6 +142,7 @@ def main(argv: list[str] | None = None) -> int:
             output_tokens=log.usage.output_tokens,
             aborted=log.aborted,
             exit_code=log.exit_code,
+            cost=cost.as_dict() if cost is not None else None,
         )
         print(f"  metrics written to {written}")
         print()
