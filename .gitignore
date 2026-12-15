@@ -4,6 +4,8 @@
 results/*
 !results/README.md
 !results/baselines/
+!results/summary.csv
+!results/summary.md
 
 # Secrets. API keys are injected from the environment, never committed (NFR-05).
 .env

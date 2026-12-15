@@ -1,0 +1,95 @@
+{
+  "aborted": false,
+  "claims": 140,
+  "claims_per_second": 941.34,
+  "cost": {
+    "baseline_tokens_per_session": 2334,
+    "basis": "rate-card estimate applied to approximate token counts; no provider call has been billed",
+    "break_even_sessions": 22,
+    "cost_per_session": 9.67e-05,
+    "currency": "USD",
+    "input_per_million": 0.1,
+    "input_tokens": 6378,
+    "memory_tokens_per_session": 750,
+    "model": "claude-haiku-5-5",
+    "model_calls": 36,
+    "output_per_million": 0.5,
+    "output_tokens": 5687,
+    "rate_retrieved": "2026-12-15",
+    "rate_source": "https://www.anthropic.com/claude/haiku",
+    "saving_per_session": 0.0001584,
+    "sessions": 36,
+    "tokens_saved_per_session": 1584,
+    "total_cost": 0.0034813
+  },
+  "exit_code": 0,
+  "fixtures": [
+    "pilot-100"
+  ],
+  "input_tokens": 6378,
+  "loss_by_stratum": {
+    "conventional_transcription": 0.0,
+    "unconventional_transcription": 0.0
+  },
+  "measured_seconds": 0.147931,
+  "memory_basis": "peak Python heap allocation as reported by tracemalloc; excludes the interpreter baseline, C extension arenas, and process resident set size",
+  "model_calls": 36,
+  "output_tokens": 5687,
+  "overhead_seconds": 0.013758,
+  "peak_python_bytes": 595618,
+  "peak_python_bytes_each": [
+    595618,
+    595618,
+    595618
+  ],
+  "peak_python_bytes_median": 595618,
+  "prune_threshold": "none",
+  "query_comparison": {
+    "pilot-100": {
+      "counts": {
+        "deferred": 4,
+        "degraded": 22,
+        "improved": 35,
+        "unchanged": 39
+      },
+      "degraded_by_reason": {
+        "no reuse value": 22
+      },
+      "queries": 100,
+      "unaccounted": 0
+    }
+  },
+  "repetitions": 3,
+  "schema_version": "1.0.0",
+  "scores": {
+    "pilot-100": {
+      "contradiction_resolution_accuracy": 0.9,
+      "critical_information_loss": 0.0,
+      "duplicate_reduction": 0.8,
+      "loss_by_stratum": {
+        "conventional_transcription": 0.0,
+        "unconventional_transcription": 0.0
+      },
+      "needs_review": 8,
+      "noise_pruning": 0.7333333333333333
+    }
+  },
+  "sessions": 36,
+  "sessions_per_second": 242.059,
+  "stage_seconds": {
+    "M3": 0.003224,
+    "M4": 0.01371,
+    "M5": 0.005994,
+    "M6": 9.3e-05,
+    "M7": 0.097943,
+    "M8": 0.013208
+  },
+  "stage_total_seconds": 0.134173,
+  "wall_seconds": 0.148724,
+  "wall_seconds_each": [
+    0.16331,
+    0.1453,
+    0.148724
+  ],
+  "wall_seconds_median": 0.148724
+}

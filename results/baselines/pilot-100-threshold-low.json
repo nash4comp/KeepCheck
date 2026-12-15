@@ -1,0 +1,37 @@
+{
+  "claims": 0,
+  "claims_per_second": null,
+  "exit_code": 2,
+  "fixtures": [
+    "pilot-100"
+  ],
+  "loss_by_stratum": {
+    "conventional_transcription": 0.06666666666666667,
+    "unconventional_transcription": 0.3333333333333333
+  },
+  "measured_seconds": 0.0,
+  "memory_basis": "peak Python heap allocation as reported by tracemalloc; excludes the interpreter baseline, C extension arenas, and process resident set size",
+  "overhead_seconds": 0.0,
+  "peak_python_bytes": 0,
+  "peak_python_bytes_each": [
+    0,
+    0,
+    0
+  ],
+  "peak_python_bytes_median": 0,
+  "prune_threshold": "low",
+  "repetitions": 3,
+  "schema_version": "1.0.0",
+  "sessions": 0,
+  "sessions_per_second": null,
+  "stage_seconds": {},
+  "stage_total_seconds": 0,
+  "stopped_by": "must-keep item lost",
+  "wall_seconds": 0.0,
+  "wall_seconds_each": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "wall_seconds_median": 0.0
+}
