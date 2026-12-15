@@ -37,7 +37,7 @@ loss rate is a warning any organization considering the feature can act on.
 | `fixtures/transcripts/` | Synthetic call transcripts                                         |
 | `fixtures/labels/`      | Ground-truth labels, deliberately kept on a separate path          |
 | `tools/`                | The fixture generator. The committed fixtures stay canonical       |
-| `tests/`                | 290 automated checks. No test calls a model                        |
+| `tests/`                | 293 automated checks. No test calls a model                        |
 | `run_pipeline.py`       | Runs the whole pipeline over every fixture and scores it           |
 | `run_dashboard.py`      | Serves the recorded runs read-only on the loopback interface       |
 | `demo.py`               | Shows the three modules frozen in Unit 4                           |
@@ -93,7 +93,7 @@ pip install -r requirements.txt
 Then run any of the three entry points:
 
 ```
-pytest -v                       # 290 checks
+pytest -v                       # 293 checks
 python run_pipeline.py          # the whole pipeline, scored
 python demo.py                  # the Unit 4 deterministic layer
 ```
@@ -114,6 +114,10 @@ interface:
 ```
 python run_dashboard.py         # prints a URL carrying a one-start token
 ```
+
+Continuous integration runs the same two things on every push: the suite
+behind a 90 percent coverage floor, and the container built and then used to
+reproduce the measurement. Neither job has a secret configured.
 
 **No API key is required, and none of the above touches the network.** Every
 model call crosses the adapter in `src/model_adapter/`, and the scored path

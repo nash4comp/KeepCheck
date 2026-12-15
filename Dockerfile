@@ -25,8 +25,14 @@ FROM python:3.11-slim
 # the figures on a different interpreter than CI would leave two environments
 # to reason about instead of one.
 
+# The source is copied before the user is switched, so it belongs to root and
+# the process using it cannot write to it. Two things would try: bytecode
+# caches and the pytest cache directory. Both are turned off here rather than
+# by loosening the ownership, because a read-only source tree is the property
+# worth keeping and the caches buy nothing in a container that runs once.
 ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
+    PYTHONUNBUFFERED=1 \
+    PYTEST_ADDOPTS="-p no:cacheprovider"
 
 WORKDIR /keepcheck
 

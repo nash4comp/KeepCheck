@@ -1,10 +1,14 @@
-# Runs the unit test suite on every push and pull request.
+# Runs the unit test suite, a coverage floor, and the container build.
 #
 # No secret is configured and none is needed. Every model call in KeepCheck
 # crosses the model adapter, the tests inject a deterministic fake in its
 # place, and the rules that decide what is written are pure functions. The
 # safety checks therefore run on every push without a billed call, which is
 # why the deterministic layer was built before the measurement work.
+#
+# The two jobs are kept separate on purpose. A broken container definition
+# and a failing test are different problems with different fixes, and a
+# single red job that could mean either is a worse signal than two.
 name: tests
 
 on: [push, pull_request]
@@ -22,5 +26,31 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run the test suite
-        run: pytest -v
+      # The floor is 90, and the suite currently reports 98. The gap is
+      # deliberate: a threshold set at the current figure fails on the next
+      # defensive branch somebody adds and teaches the team to lower it.
+      - name: Run the test suite with a coverage floor
+        run: pytest -v --cov=src --cov-report=term-missing --cov-fail-under=90
+
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Built, not pushed. There is no registry to publish to and no
+      # credential to publish with, and what this job is for is catching a
+      # definition that stopped building, not distributing an image.
+      - name: Build the image
+        run: docker build -t keepcheck:ci .
+
+      # The image runs its own suite by default, so running it is how the
+      # build is checked rather than a second copy of the test job. It needs
+      # no key, no network and no budget, for the same reason the job above
+      # needs no secret.
+      - name: Run the suite inside the image
+        run: docker run --rm keepcheck:ci
+
+      # The claim NFR-07 makes, exercised: the measurement completes on a
+      # machine that shares nothing with the one it was written on.
+      - name: Reproduce the measurement inside the image
+        run: docker run --rm keepcheck:ci python run_pipeline.py --cost --compare

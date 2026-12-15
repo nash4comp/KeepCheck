@@ -99,3 +99,72 @@ def test_the_baselines_are_carried_into_the_image(excluded):
     assert "results/*.json" in excluded
     assert "results/" not in excluded
     assert "results/baselines/" not in excluded
+
+
+# Paths the suite opens by name. The image runs this suite as its default
+# command, so a path excluded from the build context is a test that passes
+# here and fails there, in the one environment the exclusion was meant to
+# make trustworthy.
+NEEDED_BY_TESTS = (
+    ".dockerignore",
+    ".github/workflows/ci.yml",
+    "Dockerfile",
+    "config/rates.json",
+    "docs/architecture.md",
+    "fixtures/transcripts/sample-001.json",
+    "results/baselines",
+    "results/summary.csv",
+    "results/summary.md",
+    "run_pipeline.py",
+    "run_dashboard.py",
+    "demo.py",
+    "tests",
+)
+
+
+def test_every_path_the_suite_reads_survives_the_build_context(
+    repo_root, excluded
+):
+    """The exclusion list is checked against what the tests actually open.
+
+    This was not hypothetical. .github/ was excluded as build noise, and the
+    test that checks the image and continuous integration agree on a Python
+    version reads .github/workflows/ci.yml. The container job would have
+    built a correct image and then failed inside it, on a test about the
+    image, for a reason that had nothing to do with the image.
+    """
+    import fnmatch
+
+    for path in NEEDED_BY_TESTS:
+        assert (repo_root / path).exists(), f"{path} is not in the repository"
+        for pattern in excluded:
+            head = pattern.rstrip("/")
+            assert not fnmatch.fnmatch(path, head), f"{path} by {pattern}"
+            assert not path.startswith(head + "/"), f"{path} by {pattern}"
+            first = path.split("/")[0]
+            assert not fnmatch.fnmatch(first, head), f"{path} by {pattern}"
+
+
+def test_the_list_above_is_the_list_the_tests_use(repo_root):
+    """A hand-kept list drifts, so it is checked against the test sources."""
+    import re
+
+    opened: set[str] = set()
+    for path in sorted((repo_root / "tests").glob("*.py")):
+        text = path.read_text(encoding="utf-8")
+        for match in re.finditer(r'repo_root((?: / "[^"]+")+)', text):
+            parts = re.findall(r'"([^"]+)"', match.group(1))
+            opened.add("/".join(parts))
+
+    assert opened, "found no repo-relative reads"
+    missing = sorted(opened - set(NEEDED_BY_TESTS))
+    assert not missing, missing
+
+
+def test_the_image_writes_nothing_into_its_own_source(dockerfile):
+    """The source is root-owned and the process is not root, so anything
+    that tried to write beside it would fail at run time rather than at
+    build time. Two things would try, and both are turned off.
+    """
+    assert "PYTHONDONTWRITEBYTECODE=1" in dockerfile
+    assert "-p no:cacheprovider" in dockerfile

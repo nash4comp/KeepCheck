@@ -13,8 +13,9 @@ __pycache__/
 .coverage
 htmlcov/
 
+# History. The image is a snapshot, and a reader who wants the history has
+# the repository.
 .git/
-.github/
 
 # Ad-hoc run outputs. The baselines are kept, because an image that cannot
 # show the measurement it reproduces is harder to check, not easier.
