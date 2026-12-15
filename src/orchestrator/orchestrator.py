@@ -29,9 +29,10 @@ from __future__ import annotations
 
 import tempfile
 from dataclasses import dataclass, field, replace
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Callable
 
 from consolidator import Consolidator, merge_duplicates, resolve_contradictions
+from metrics import MetricsCollector, RunMetrics
 from model_adapter import UsageReport
 from pruner import DEFAULT_THRESHOLD, Pruner
 from store_adapter import MemoryStoreAdapter
@@ -102,6 +103,7 @@ class RunLog:
     config: RunConfig
     outcomes: list[FixtureOutcome] = field(default_factory=list)
     usage: UsageReport = field(default_factory=UsageReport)
+    metrics: RunMetrics = field(default_factory=RunMetrics)
     iterations: int = 0
     abort_reason: str | None = None
 
@@ -151,17 +153,26 @@ class Orchestrator:
         self._scorer = scorer
         self._extractor = extractor
         self._work_area = work_area
+        # Replaced at the start of every run. Held as a field rather than
+        # threaded through each stage because every stage is timed and passing
+        # a collector down six call sites would say nothing the field does not.
+        self._collector = MetricsCollector(track_memory=False)
 
     def run(self, config: RunConfig) -> RunLog:
         """Run every fixture in config, stopping if a ceiling is reached."""
         log = RunLog(config=config)
-        for fixture_id in config.fixture_ids:
-            try:
-                log.outcomes.append(self._run_fixture(fixture_id, config, log))
-            except _CeilingBreached as breach:
-                log.outcomes.append(breach.partial)
-                log.abort_reason = breach.reason
-                break
+        with MetricsCollector() as collector:
+            self._collector = collector
+            for fixture_id in config.fixture_ids:
+                try:
+                    log.outcomes.append(
+                        self._run_fixture(fixture_id, config, log)
+                    )
+                except _CeilingBreached as breach:
+                    log.outcomes.append(breach.partial)
+                    log.abort_reason = breach.reason
+                    break
+        log.metrics = collector.metrics
         return log
 
     def _charge(
@@ -196,39 +207,60 @@ class Orchestrator:
         self, fixture_id: str, config: RunConfig, log: RunLog
     ) -> FixtureOutcome:
         """Take one fixture from transcript to score, in stage order."""
-        caller_id = self._store.load_transcript_fixture(fixture_id)["caller_id"]
-        sessions = self._service.list_sessions(caller_id)
+        with self._collector.overhead():
+            caller_id = self._store.load_transcript_fixture(fixture_id)[
+                "caller_id"
+            ]
+            sessions = self._service.list_sessions(caller_id)
         outcome = FixtureOutcome(
             fixture_id=fixture_id, caller_id=caller_id, sessions=sessions
         )
 
-        self._stage(outcome, 0, {"transcripts": [
+        self._collector.count(sessions=len(sessions))
+        self._stage(outcome, 0, lambda: {"transcripts": [
             self._service.get_transcript(session_id) for session_id in sessions
         ]})
 
         claims: list[dict] = []
-        for session_id in sessions:
-            claims.extend(
-                self._extractor.extract(self._service.get_transcript(session_id))
-            )
-            self._charge(log, config, outcome)
-        self._stage(outcome, 1, {"claims": claims})
 
-        self._stage(outcome, 2, {"rulings":
+        def extract() -> dict:
+            for session_id in sessions:
+                claims.extend(
+                    self._extractor.extract(
+                        self._service.get_transcript(session_id)
+                    )
+                )
+                self._charge(log, config, outcome)
+            return {"claims": claims}
+
+        self._stage(outcome, 1, extract)
+        self._collector.count(claims=len(claims))
+
+        self._stage(outcome, 2, lambda: {"rulings":
             merge_duplicates(claims) + resolve_contradictions(claims)})
 
         pruner = Pruner(threshold=config.prune_threshold)
-        self._stage(outcome, 3, {"rulings": pruner.prune(claims)})
+        self._stage(outcome, 3, lambda: {"rulings": pruner.prune(claims)})
 
         if self._work_area is not None:
             outcome.reached_end = self._apply_and_score(
                 outcome, fixture_id, claims, pruner, self._work_area
             )
         else:
-            with tempfile.TemporaryDirectory() as work_area:
+            # Creating and removing the work area is charged as overhead, not
+            # to M7. On Windows the removal is the larger half of it, and
+            # attributing that to the consolidation stage would overstate what
+            # the rules cost.
+            with self._collector.overhead():
+                work_area_context = tempfile.TemporaryDirectory()
+                work_area = work_area_context.name
+            try:
                 outcome.reached_end = self._apply_and_score(
                     outcome, fixture_id, claims, pruner, work_area
                 )
+            finally:
+                with self._collector.overhead():
+                    work_area_context.cleanup()
         return outcome
 
     def _apply_and_score(
@@ -240,29 +272,44 @@ class Orchestrator:
         work_area: str,
     ) -> bool:
         """M7 and M8. Separated so the work area can be real or temporary."""
-        adapter = MemoryStoreAdapter(work_area)
-        result = Consolidator(adapter, pruner).consolidate(claims)
-        self._stage(outcome, 4, {
-            "result": result,
-            "items": adapter.items(),
-            "tombstones": adapter.tombstones(),
-        })
+        def apply() -> dict:
+            adapter = MemoryStoreAdapter(work_area)
+            result = Consolidator(adapter, pruner).consolidate(claims)
+            return {
+                "result": result,
+                "items": adapter.items(),
+                "tombstones": adapter.tombstones(),
+            }
 
-        scores = self._scorer.score(
-            fixture_id, adapter.items(), adapter.tombstones(),
-            len(result["needs_review"]),
-        )
-        outcome.scores = scores
-        self._stage(outcome, 5, {"scores": scores})
+        applied = self._stage(outcome, 4, apply)
+
+        def measure() -> dict:
+            scores = self._scorer.score(
+                fixture_id, applied["items"], applied["tombstones"],
+                len(applied["result"]["needs_review"]),
+            )
+            return {"scores": scores}
+
+        outcome.scores = self._stage(outcome, 5, measure)["scores"]
         return True
 
-    def _stage(self, outcome: FixtureOutcome, index: int, payload: dict) -> None:
-        """Record a completed stage against the outcome, in the order it ran."""
+    def _stage(
+        self, outcome: FixtureOutcome, index: int, work: Callable[[], dict]
+    ) -> dict:
+        """Run one stage, time it, and record it in the order it ran.
+
+        The work is passed in rather than performed by the caller so that the
+        clock starts and stops around the stage itself and not around the
+        bookkeeping. A stage that raises is still timed and still recorded,
+        which is what lets an aborted run report where its time went.
+        """
         module, title, requirement = STAGES[index]
-        record = StageRecord(
+        with self._collector.stage(module, requirement):
+            payload = work()
+        outcome.stages.append(StageRecord(
             module=module, title=title, requirement=requirement, payload=payload
-        )
-        outcome.stages.append(record)
+        ))
+        return payload
 
 
 def all_fixtures(store: "FixtureStore", **overrides) -> RunConfig:

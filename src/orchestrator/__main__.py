@@ -23,6 +23,8 @@ from model_adapter import FakeModelAdapter
 from scorer import Scorer
 from stub_service import StubTranscriptService
 
+from metrics import save as save_metrics
+
 from .orchestrator import Orchestrator, RunConfig
 from .report import render
 
@@ -48,6 +50,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--iteration-ceiling", type=int, default=None,
         help="abort the run once this many model calls have been made (FR-12)",
+    )
+    parser.add_argument(
+        "--metrics", action="store_true",
+        help="also print stage timing, throughput, and peak allocation",
+    )
+    parser.add_argument(
+        "--save", default=None, metavar="PATH",
+        help="write this run's metrics to PATH as JSON",
     )
     parser.add_argument(
         "--root", default=".", help="repository root holding fixtures/",
@@ -96,7 +106,23 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     log = orchestrator.run(config)
-    render(log, scorer)
+    render(log, scorer, show_metrics=args.metrics)
+
+    if args.save is not None:
+        written = save_metrics(
+            log.metrics,
+            args.save,
+            fixtures=list(fixture_ids),
+            prune_threshold=config.prune_threshold,
+            model_calls=log.usage.calls,
+            input_tokens=log.usage.input_tokens,
+            output_tokens=log.usage.output_tokens,
+            aborted=log.aborted,
+            exit_code=log.exit_code,
+        )
+        print(f"  metrics written to {written}")
+        print()
+
     return log.exit_code
 
 

@@ -15,6 +15,7 @@ which of the two moved.
 from __future__ import annotations
 
 from fixture_store import PIPELINE, SCORER
+from metrics import RunMetrics
 from scorer import Scorer
 
 from .orchestrator import FixtureOutcome, RunLog
@@ -112,7 +113,53 @@ def render_outcome(outcome: FixtureOutcome, scorer: Scorer) -> None:
         print("  (this fixture stopped before M7; nothing durable was written)")
 
 
-def render(log: RunLog, scorer: Scorer) -> None:
+def render_metrics(metrics: RunMetrics) -> None:
+    """Print time and memory, with the basis of each figure stated.
+
+    Printed only when asked for. These figures differ between two runs of the
+    same input, so including them by default would make the run output
+    non-reproducible and the determinism check on it meaningless.
+    """
+    print()
+    print("=== timing and memory (one run, not a median) ===")
+    print(f"  wall clock         {metrics.wall_seconds * 1000:.1f} ms")
+    print(
+        f"  accounted for      {metrics.measured_seconds * 1000:.1f} ms"
+        f"  ({_covered(metrics):.1f}% of wall clock)"
+    )
+    for module, seconds in metrics.stage_seconds.items():
+        print(f"    {module:<16}{seconds * 1000:8.1f} ms")
+    print(f"    {'overhead':<16}{metrics.overhead_seconds * 1000:8.1f} ms")
+    print(
+        f"  unattributed       "
+        f"{(metrics.wall_seconds - metrics.measured_seconds) * 1000:.1f} ms"
+        f"  (imports and interpreter startup)"
+    )
+    print(f"  sessions           {metrics.sessions}")
+    print(f"  claims             {metrics.claims}")
+    print(f"  sessions / second  {_rate(metrics.sessions_per_second)}")
+    print(f"  claims / second    {_rate(metrics.claims_per_second)}")
+    print(f"  peak allocation    {metrics.peak_python_bytes / 1024:.1f} KiB")
+    print(f"    basis            {metrics.memory_basis}")
+    print(
+        "  note               the first run of a process pays for imports and "
+        "a cold file cache"
+    )
+
+
+def _covered(metrics: RunMetrics) -> float:
+    """What share of the wall clock the stage timings account for."""
+    if not metrics.wall_seconds:
+        return 0.0
+    return 100.0 * metrics.measured_seconds / metrics.wall_seconds
+
+
+def _rate(value: float | None) -> str:
+    """How a rate prints when the run was too fast to divide."""
+    return "too fast to measure" if value is None else f"{value:.1f}"
+
+
+def render(log: RunLog, scorer: Scorer, show_metrics: bool = False) -> None:
     """Print a whole run, including the reason it stopped if it stopped."""
     for outcome in log.outcomes:
         render_outcome(outcome, scorer)
@@ -134,6 +181,9 @@ def render(log: RunLog, scorer: Scorer) -> None:
     if log.aborted:
         print(f"  ABORTED            {log.abort_reason}")
     print(f"  exit code          {log.exit_code}")
+
+    if show_metrics:
+        render_metrics(log.metrics)
     print()
 
 
