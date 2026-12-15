@@ -32,6 +32,11 @@ from scorer import Scorer
 from stub_service import StubTranscriptService
 
 
+# The declared order, read from the source rather than retyped. The literal
+# it must equal is pinned once, in test_the_stage_order_is_fixed.
+STAGE_ORDER = [module for module, _title, _req in STAGES]
+
+
 @pytest.fixture
 def build(repo_root):
     """Return a factory for an orchestrator wired to the real fixtures."""
@@ -284,3 +289,30 @@ def test_usage_subtraction_reads_a_meter_between_two_points():
     """Stage attribution is a difference, so the difference has to be right."""
     spent = UsageReport(3, 300, 30) - UsageReport(1, 100, 10)
     assert spent == UsageReport(2, 200, 20)
+
+
+def test_no_stage_runs_after_the_breach(build):
+    """A ceiling stops the run, not merely the next model call.
+
+    Asserting that M7 never runs catches the dangerous case, but it would
+    still pass if the rules and the pruner carried on after the breach and
+    only the write was skipped. The rule is that the run stops where it
+    breached, so the stage list is checked against the stage order itself.
+    """
+    store, orchestrator = build()
+    log = orchestrator.run(all_fixtures(store, token_ceiling=1))
+
+    assert log.aborted
+    for outcome in log.outcomes:
+        ran = [record.module for record in outcome.stages]
+        assert ran == STAGE_ORDER[:len(ran)], ran
+        assert len(ran) < len(STAGE_ORDER)
+
+
+def test_the_stage_order_the_run_follows_is_the_one_declared(build):
+    """The guard above is worth nothing if the expected order is guessed."""
+    store, orchestrator = build()
+    log = orchestrator.run(all_fixtures(store))
+
+    for outcome in log.outcomes:
+        assert [record.module for record in outcome.stages] == STAGE_ORDER

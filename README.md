@@ -37,7 +37,7 @@ loss rate is a warning any organization considering the feature can act on.
 | `fixtures/transcripts/` | Synthetic call transcripts                                         |
 | `fixtures/labels/`      | Ground-truth labels, deliberately kept on a separate path          |
 | `tools/`                | The fixture generator. The committed fixtures stay canonical       |
-| `tests/`                | 256 automated checks. No test calls a model                        |
+| `tests/`                | 273 automated checks. No test calls a model                        |
 | `run_pipeline.py`       | Runs the whole pipeline over every fixture and scores it           |
 | `run_dashboard.py`      | Serves the recorded runs read-only on the loopback interface       |
 | `demo.py`               | Shows the three modules frozen in Unit 4                           |
@@ -91,7 +91,7 @@ pip install -r requirements.txt
 Then run any of the three entry points:
 
 ```
-pytest -v                       # 256 checks
+pytest -v                       # 273 checks
 python run_pipeline.py          # the whole pipeline, scored
 python demo.py                  # the Unit 4 deterministic layer
 ```

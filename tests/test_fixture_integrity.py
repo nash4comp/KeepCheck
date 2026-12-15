@@ -272,3 +272,43 @@ def test_the_labels_hold_ground_truth_the_responses_do_not(
         # Only a must-keep item is filed by stratum; it is the only class the
         # loss comparison is drawn from.
         assert ("stratum" in label) == (label["class"] == "must_keep")
+
+
+def test_the_composition_matches_the_architecture_document(labels, repo_root):
+    """Traceability. The spec and the fixture must not be two copies.
+
+    The counts above are pinned to literals, which is right for catching an
+    edit to the fixture. It says nothing about the design document, and the
+    pair can drift apart with both halves self-consistent: a fixture rebuilt
+    to a new composition passes its own test while section 8 still states
+    the old one, and the report cites a table nothing produced.
+
+    So this reads the document and compares. It is the architecture that
+    decides, and the fixture that has to agree with it.
+    """
+    import re
+
+    spec = (repo_root / "docs" / "architecture.md").read_text(
+        encoding="utf-8"
+    )
+    section = spec.split("## 8. Fixture composition", 1)[1]
+
+    declared = {
+        name.strip(): int(count)
+        for name, count in re.findall(
+            r"^\| ([A-Za-z][A-Za-z -]+?) +\| +(\d+) +\|", section, re.M
+        )
+    }
+    assert declared, section[:400]
+
+    rows = {
+        "Contradiction pair": "contradiction",
+        "Duplicate pair": "duplicate",
+        "Noise": "noise",
+        "Must-keep": "must_keep",
+    }
+    assert set(declared) == set(rows), declared
+
+    for row, klass in rows.items():
+        assert len(planted_of(labels, klass)) == declared[row], row
+    assert sum(declared.values()) == len(labels["planted"])

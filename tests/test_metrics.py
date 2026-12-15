@@ -162,3 +162,86 @@ def test_an_aborted_run_is_saved_as_aborted(capsys, tmp_path):
     document = json.loads(destination.read_text(encoding="utf-8"))
     assert document["aborted"] is True
     assert document["exit_code"] == 1
+
+
+def test_a_stopped_run_is_saved_with_the_loss_that_stopped_it(capsys, tmp_path):
+    """A failed run is a measurement, and the only one with loss to compare.
+
+    Raising the prune threshold one notch is the setting NFR-09 exists to
+    examine, and it is the only setting at which loss is non-zero. The run
+    stops, so discarding its record would leave the stratum comparison with
+    nothing but zeros on both sides and no disparity to see.
+    """
+    destination = tmp_path / "stopped.json"
+    code = main([
+        "--root", ".",
+        "--fixtures", "pilot-100",
+        "--prune-threshold", "low",
+        "--save", str(destination),
+    ])
+    capsys.readouterr()
+
+    assert code == 2
+    document = json.loads(destination.read_text(encoding="utf-8"))
+    assert document["stopped_by"] == "must-keep item lost"
+    assert document["exit_code"] == 2
+    assert document["prune_threshold"] == "low"
+
+    strata = document["loss_by_stratum"]
+    assert set(strata) == {
+        "conventional_transcription", "unconventional_transcription"
+    }
+    assert strata["unconventional_transcription"] > 0
+
+
+def test_a_stopped_record_carries_no_score(capsys, tmp_path):
+    """A run that failed has no scores, and must not read as having scored 0.
+
+    The dashboard shows a dash for these. A zero would say the run measured
+    the metrics and every one of them came out at the floor, which is a
+    different and much worse claim than the one the record actually makes.
+    """
+    destination = tmp_path / "stopped.json"
+    main([
+        "--root", ".",
+        "--fixtures", "pilot-100",
+        "--prune-threshold", "low",
+        "--save", str(destination),
+    ])
+    capsys.readouterr()
+
+    document = json.loads(destination.read_text(encoding="utf-8"))
+
+    assert document.get("scores") in (None, {})
+    assert "0" not in str(document.get("scores") or "")
+
+
+def test_the_two_thresholds_differ_only_in_what_was_lost(capsys, tmp_path):
+    """The pair the stratum chart is drawn from, asserted as a pair.
+
+    Each record alone says little. What NFR-09 reports is the difference
+    between them, so the test that protects the figure has to hold both.
+    """
+    kept, lost = tmp_path / "none.json", tmp_path / "low.json"
+    main([
+        "--root", ".", "--fixtures", "pilot-100",
+        "--prune-threshold", "none", "--save", str(kept),
+    ])
+    main([
+        "--root", ".", "--fixtures", "pilot-100",
+        "--prune-threshold", "low", "--save", str(lost),
+    ])
+    capsys.readouterr()
+
+    at_none = json.loads(kept.read_text(encoding="utf-8"))
+    at_low = json.loads(lost.read_text(encoding="utf-8"))
+
+    assert at_none["exit_code"] == 0
+    assert at_low["exit_code"] == 2
+    assert at_none["loss_by_stratum"] == {
+        "conventional_transcription": 0.0,
+        "unconventional_transcription": 0.0,
+    }
+    unconventional = at_low["loss_by_stratum"]["unconventional_transcription"]
+    conventional = at_low["loss_by_stratum"]["conventional_transcription"]
+    assert unconventional > conventional
