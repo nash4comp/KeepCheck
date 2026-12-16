@@ -27,7 +27,13 @@ import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-TRUST_LEVELS = ("untrusted_transcript", "agent_authored")
+# untrusted_transcript is what anything extracted from a call starts as.
+# corroborated_fact is what a deterministic rule may raise it to (FR-13); no
+# model can assign it and no component but the consolidator writes it.
+# agent_authored is for items the system wrote about itself.
+TRUST_LEVELS = (
+    "untrusted_transcript", "corroborated_fact", "agent_authored",
+)
 
 
 class ProvenanceMissing(ValueError):
@@ -128,6 +134,16 @@ class MemoryStoreAdapter:
         if include_deleted:
             return list(state.values())
         return [r for r in state.values() if not r.get("deleted")]
+
+    def original_items(self) -> list[dict]:
+        """Every item in the original store, as it stood before the run.
+
+        FR-10 asks what consolidation gained, which can only be answered by
+        putting the same question to both stores. The original is append only
+        and carries no tombstones, so every reading it ever held is still
+        there and the comparison has something to compare against.
+        """
+        return self._read(self._original)
 
     def tombstones(self) -> list[dict]:
         """Every deletion record, so that a deletion is auditable."""

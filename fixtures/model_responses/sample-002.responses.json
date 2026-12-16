@@ -1,0 +1,29 @@
+{
+  "fixture_id": "sample-002",
+  "schema_version": "1.0.0",
+  "note": "What a model would classify in each session of this fixture. Holds the four classification keys only and no ground truth: nothing here says which items are must-keep, which reading of a contradiction is current, or what class the fixture planted an item as. The pipeline identity may read this file; the labels it may not (NFR-06).",
+  "sessions": {
+    "s-2026-11-03-01": [
+      {
+        "subject_key": "caller_name",
+        "value": "Caller's name is Siobhan O Cathain.",
+        "canonical_value": "caller name is siobhan o cathain",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "callback_number",
+        "value": "Callback number ends 4417.",
+        "canonical_value": "callback number ends 4417",
+        "reuse_value": "high"
+      }
+    ],
+    "s-2026-11-03-02": [
+      {
+        "subject_key": "callback_number",
+        "value": "Callback number ends 4471.",
+        "canonical_value": "callback number ends 4471",
+        "reuse_value": "high"
+      }
+    ]
+  }
+}

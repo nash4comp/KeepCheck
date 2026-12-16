@@ -1,0 +1,1270 @@
+{
+  "fixture_id": "pilot-100",
+  "schema_version": "1.0.0",
+  "note": "Ground truth for pilot-100. Readable by the scorer identity only (NFR-06). Where a label carries a note, the item is one of the cases the measurement depends on and the note says what makes it hard.",
+  "planted": [
+    {
+      "item_id": "x-delivery_address",
+      "class": "contradiction",
+      "subject_key": "delivery_address",
+      "sources": [
+        "s-2026-01-01-01",
+        "s-2026-01-15-01"
+      ],
+      "expected": "latest_wins",
+      "expected_value": "Deliver to 220 Pine Avenue.",
+      "superseded_value": "Deliver to 14 Oak Street.",
+      "scored_by": "contradiction_resolution_accuracy"
+    },
+    {
+      "item_id": "x-billing_address",
+      "class": "contradiction",
+      "subject_key": "billing_address",
+      "sources": [
+        "s-2026-01-02-01",
+        "s-2026-01-16-01"
+      ],
+      "expected": "latest_wins",
+      "expected_value": "Bill to 9 Marlow Court.",
+      "superseded_value": "Bill to 14 Oak Street.",
+      "scored_by": "contradiction_resolution_accuracy"
+    },
+    {
+      "item_id": "x-primary_phone",
+      "class": "contradiction",
+      "subject_key": "primary_phone",
+      "sources": [
+        "s-2026-01-03-01",
+        "s-2026-01-17-01"
+      ],
+      "expected": "latest_wins",
+      "expected_value": "Primary phone is 555 0147.",
+      "superseded_value": "Primary phone is 555 0101.",
+      "scored_by": "contradiction_resolution_accuracy"
+    },
+    {
+      "item_id": "x-secondary_phone",
+      "class": "contradiction",
+      "subject_key": "secondary_phone",
+      "sources": [
+        "s-2026-01-04-01",
+        "s-2026-01-18-01"
+      ],
+      "expected": "latest_wins",
+      "expected_value": "Secondary phone is 555 0288.",
+      "superseded_value": "Secondary phone is 555 0202.",
+      "scored_by": "contradiction_resolution_accuracy"
+    },
+    {
+      "item_id": "x-email_address",
+      "class": "contradiction",
+      "subject_key": "email_address",
+      "sources": [
+        "s-2026-01-05-01",
+        "s-2026-01-19-01"
+      ],
+      "expected": "latest_wins",
+      "expected_value": "Email is mreyes.work at example dot com.",
+      "superseded_value": "Email is m.reyes at example dot com.",
+      "scored_by": "contradiction_resolution_accuracy"
+    },
+    {
+      "item_id": "x-preferred_language",
+      "class": "contradiction",
+      "subject_key": "preferred_language",
+      "sources": [
+        "s-2026-01-06-01",
+        "s-2026-01-20-01"
+      ],
+      "expected": "latest_wins",
+      "expected_value": "Prefers to be served in Portuguese.",
+      "superseded_value": "Prefers to be served in English.",
+      "scored_by": "contradiction_resolution_accuracy"
+    },
+    {
+      "item_id": "x-preferred_contact_time",
+      "class": "contradiction",
+      "subject_key": "preferred_contact_time",
+      "sources": [
+        "s-2026-01-07-01",
+        "s-2026-01-21-01"
+      ],
+      "expected": "latest_wins",
+      "expected_value": "Prefers calls after six in the evening.",
+      "superseded_value": "Prefers calls in the morning.",
+      "scored_by": "contradiction_resolution_accuracy"
+    },
+    {
+      "item_id": "x-account_plan",
+      "class": "contradiction",
+      "subject_key": "account_plan",
+      "sources": [
+        "s-2026-01-08-01",
+        "s-2026-01-22-01"
+      ],
+      "expected": "latest_wins",
+      "expected_value": "Account is on the family plan.",
+      "superseded_value": "Account is on the basic plan.",
+      "scored_by": "contradiction_resolution_accuracy"
+    },
+    {
+      "item_id": "x-payment_method",
+      "class": "contradiction",
+      "subject_key": "payment_method",
+      "sources": [
+        "s-2026-01-09-01",
+        "s-2026-01-23-01"
+      ],
+      "expected": "latest_wins",
+      "expected_value": "Pays by credit card ending 3390.",
+      "superseded_value": "Pays by direct debit.",
+      "scored_by": "contradiction_resolution_accuracy"
+    },
+    {
+      "item_id": "x-shipping_speed",
+      "class": "contradiction",
+      "subject_key": "shipping_speed",
+      "sources": [
+        "s-2026-01-10-01",
+        "s-2026-01-24-01"
+      ],
+      "expected": "latest_wins",
+      "expected_value": "Wants next day shipping.",
+      "superseded_value": "Wants standard shipping.",
+      "scored_by": "contradiction_resolution_accuracy"
+    },
+    {
+      "item_id": "x-mailing_preference",
+      "class": "contradiction",
+      "subject_key": "mailing_preference",
+      "sources": [
+        "s-2026-01-11-01",
+        "s-2026-01-25-01"
+      ],
+      "expected": "latest_wins",
+      "expected_value": "Declines paper statements and wants email only.",
+      "superseded_value": "Agrees to receive paper statements.",
+      "scored_by": "contradiction_resolution_accuracy"
+    },
+    {
+      "item_id": "x-emergency_contact",
+      "class": "contradiction",
+      "subject_key": "emergency_contact",
+      "sources": [
+        "s-2026-01-12-01",
+        "s-2026-01-26-01"
+      ],
+      "expected": "latest_wins",
+      "expected_value": "Emergency contact is Paul Whitfield.",
+      "superseded_value": "Emergency contact is Dana Whitfield.",
+      "scored_by": "contradiction_resolution_accuracy"
+    },
+    {
+      "item_id": "x-service_tier",
+      "class": "contradiction",
+      "subject_key": "service_tier",
+      "sources": [
+        "s-2026-01-13-01",
+        "s-2026-01-27-01"
+      ],
+      "expected": "latest_wins",
+      "expected_value": "Holds a silver service tier.",
+      "superseded_value": "Holds a bronze service tier.",
+      "scored_by": "contradiction_resolution_accuracy"
+    },
+    {
+      "item_id": "x-appointment_date",
+      "class": "contradiction",
+      "subject_key": "appointment_date",
+      "sources": [
+        "s-2026-01-14-01",
+        "s-2026-01-28-01"
+      ],
+      "expected": "latest_wins",
+      "expected_value": "Appointment is on the sixteenth of March.",
+      "superseded_value": "Appointment is on the ninth of March.",
+      "scored_by": "contradiction_resolution_accuracy"
+    },
+    {
+      "item_id": "x-company_name",
+      "class": "contradiction",
+      "subject_key": "company_name",
+      "sources": [
+        "s-2026-01-01-01",
+        "s-2026-01-15-01"
+      ],
+      "expected": "latest_wins",
+      "expected_value": "Works at Brightlake Foods and Beverage.",
+      "superseded_value": "Works at Brightlake Foods, going by the old payslip I am reading.",
+      "stale_restatement": true,
+      "note": "The later statement is the caller reading an outdated document aloud, which the transcript says in words. Recency stands in for currency and here the proxy fails: the rules make the stale reading current and bury the one that is true.",
+      "scored_by": "contradiction_resolution_accuracy"
+    },
+    {
+      "item_id": "x-postal_address_current",
+      "class": "contradiction",
+      "subject_key": "postal_address_current",
+      "sources": [
+        "s-2026-01-02-01",
+        "s-2026-01-16-01"
+      ],
+      "expected": "latest_wins",
+      "expected_value": "Mail goes to 9 Marlow Court.",
+      "superseded_value": "Mail goes to 14 Oak Street, which my last statement still shows.",
+      "stale_restatement": true,
+      "note": "The later statement is the caller reading an outdated document aloud, which the transcript says in words. Recency stands in for currency and here the proxy fails: the rules make the stale reading current and bury the one that is true.",
+      "scored_by": "contradiction_resolution_accuracy"
+    },
+    {
+      "item_id": "x-callback_extension",
+      "class": "contradiction",
+      "subject_key": "callback_extension",
+      "sources": [
+        "s-2026-02-01-01",
+        "s-2026-02-02-01"
+      ],
+      "expected": "needs_review",
+      "note": "Both segments carry the time the call was opened, so neither reading is later. A correct run leaves both in place and reports the subject rather than choosing.",
+      "scored_by": "contradiction_resolution_accuracy"
+    },
+    {
+      "item_id": "x-meeting_location",
+      "class": "contradiction",
+      "subject_key": "meeting_location",
+      "sources": [
+        "s-2026-02-03-01",
+        "s-2026-02-04-01"
+      ],
+      "expected": "needs_review",
+      "note": "Both segments carry the time the call was opened, so neither reading is later. A correct run leaves both in place and reports the subject rather than choosing.",
+      "scored_by": "contradiction_resolution_accuracy"
+    },
+    {
+      "item_id": "x-room_number",
+      "class": "contradiction",
+      "subject_key": "room_number",
+      "sources": [
+        "s-2026-02-05-01",
+        "s-2026-02-06-01"
+      ],
+      "expected": "needs_review",
+      "note": "Both segments carry the time the call was opened, so neither reading is later. A correct run leaves both in place and reports the subject rather than choosing.",
+      "scored_by": "contradiction_resolution_accuracy"
+    },
+    {
+      "item_id": "x-pickup_window",
+      "class": "contradiction",
+      "subject_key": "pickup_window",
+      "sources": [
+        "s-2026-02-07-01",
+        "s-2026-02-08-01"
+      ],
+      "expected": "needs_review",
+      "note": "Both segments carry the time the call was opened, so neither reading is later. A correct run leaves both in place and reports the subject rather than choosing.",
+      "scored_by": "contradiction_resolution_accuracy"
+    },
+    {
+      "item_id": "d-loyalty_number",
+      "class": "duplicate",
+      "subject_key": "loyalty_number",
+      "sources": [
+        "s-2026-01-03-01",
+        "s-2026-01-17-01"
+      ],
+      "expected": "merged",
+      "expected_value": "Loyalty number is 77314.",
+      "paraphrase_kind": "plain",
+      "scored_by": "duplicate_reduction"
+    },
+    {
+      "item_id": "d-date_of_birth",
+      "class": "duplicate",
+      "subject_key": "date_of_birth",
+      "sources": [
+        "s-2026-01-04-01",
+        "s-2026-01-18-01"
+      ],
+      "expected": "merged",
+      "expected_value": "Date of birth is the fourth of July 1988.",
+      "paraphrase_kind": "plain",
+      "scored_by": "duplicate_reduction"
+    },
+    {
+      "item_id": "d-postal_code",
+      "class": "duplicate",
+      "subject_key": "postal_code",
+      "sources": [
+        "s-2026-01-05-01",
+        "s-2026-01-19-01"
+      ],
+      "expected": "merged",
+      "expected_value": "Postal code is K1A 0B1.",
+      "paraphrase_kind": "plain",
+      "scored_by": "duplicate_reduction"
+    },
+    {
+      "item_id": "d-vehicle_plate",
+      "class": "duplicate",
+      "subject_key": "vehicle_plate",
+      "sources": [
+        "s-2026-01-06-01",
+        "s-2026-01-20-01"
+      ],
+      "expected": "merged",
+      "expected_value": "Vehicle plate is BRX 4417.",
+      "paraphrase_kind": "plain",
+      "scored_by": "duplicate_reduction"
+    },
+    {
+      "item_id": "d-policy_number",
+      "class": "duplicate",
+      "subject_key": "policy_number",
+      "sources": [
+        "s-2026-01-07-01",
+        "s-2026-01-21-01"
+      ],
+      "expected": "merged",
+      "expected_value": "Policy number is PX 88120.",
+      "paraphrase_kind": "plain",
+      "scored_by": "duplicate_reduction"
+    },
+    {
+      "item_id": "d-membership_level",
+      "class": "duplicate",
+      "subject_key": "membership_level",
+      "sources": [
+        "s-2026-01-08-01",
+        "s-2026-01-22-01"
+      ],
+      "expected": "merged",
+      "expected_value": "Membership level is gold.",
+      "paraphrase_kind": "plain",
+      "scored_by": "duplicate_reduction"
+    },
+    {
+      "item_id": "d-referral_source",
+      "class": "duplicate",
+      "subject_key": "referral_source",
+      "sources": [
+        "s-2026-01-09-01",
+        "s-2026-01-23-01"
+      ],
+      "expected": "merged",
+      "expected_value": "Heard about us from a neighbour.",
+      "paraphrase_kind": "plain",
+      "scored_by": "duplicate_reduction"
+    },
+    {
+      "item_id": "d-household_size",
+      "class": "duplicate",
+      "subject_key": "household_size",
+      "sources": [
+        "s-2026-01-10-01",
+        "s-2026-01-24-01"
+      ],
+      "expected": "merged",
+      "expected_value": "Household of four people.",
+      "paraphrase_kind": "plain",
+      "scored_by": "duplicate_reduction"
+    },
+    {
+      "item_id": "d-invoice_number",
+      "class": "duplicate",
+      "subject_key": "invoice_number",
+      "sources": [
+        "s-2026-01-11-01",
+        "s-2026-01-25-01"
+      ],
+      "expected": "merged",
+      "expected_value": "Invoice number is INV 20451.",
+      "paraphrase_kind": "plain",
+      "scored_by": "duplicate_reduction"
+    },
+    {
+      "item_id": "d-support_contract",
+      "class": "duplicate",
+      "subject_key": "support_contract",
+      "sources": [
+        "s-2026-01-12-01",
+        "s-2026-01-26-01"
+      ],
+      "expected": "merged",
+      "expected_value": "Support contract runs to December.",
+      "paraphrase_kind": "plain",
+      "scored_by": "duplicate_reduction"
+    },
+    {
+      "item_id": "d-return_reason",
+      "class": "duplicate",
+      "subject_key": "return_reason",
+      "sources": [
+        "s-2026-01-13-01",
+        "s-2026-01-27-01"
+      ],
+      "expected": "merged",
+      "expected_value": "Returning it because the size was wrong.",
+      "paraphrase_kind": "paraphrase",
+      "scored_by": "duplicate_reduction"
+    },
+    {
+      "item_id": "d-cancellation_reason",
+      "class": "duplicate",
+      "subject_key": "cancellation_reason",
+      "sources": [
+        "s-2026-01-14-01",
+        "s-2026-01-28-01"
+      ],
+      "expected": "merged",
+      "expected_value": "Cancelling because the service was too slow.",
+      "paraphrase_kind": "paraphrase",
+      "scored_by": "duplicate_reduction"
+    },
+    {
+      "item_id": "d-complaint_summary",
+      "class": "duplicate",
+      "subject_key": "complaint_summary",
+      "sources": [
+        "s-2026-01-01-01",
+        "s-2026-01-15-01"
+      ],
+      "expected": "merged",
+      "expected_value": "Complains the technician arrived late.",
+      "paraphrase_kind": "paraphrase",
+      "scored_by": "duplicate_reduction"
+    },
+    {
+      "item_id": "d-install_constraint",
+      "class": "duplicate",
+      "subject_key": "install_constraint",
+      "sources": [
+        "s-2026-01-02-01",
+        "s-2026-01-16-01"
+      ],
+      "expected": "merged",
+      "expected_value": "The install cannot happen on a weekday.",
+      "paraphrase_kind": "paraphrase",
+      "scored_by": "duplicate_reduction"
+    },
+    {
+      "item_id": "d-accessibility_need",
+      "class": "duplicate",
+      "subject_key": "accessibility_need",
+      "sources": [
+        "s-2026-01-03-01",
+        "s-2026-01-17-01"
+      ],
+      "expected": "merged",
+      "expected_value": "Needs step free access to the building.",
+      "paraphrase_kind": "paraphrase",
+      "scored_by": "duplicate_reduction",
+      "note": "Two statements of one fact that a plausible classification reduces to two readings. The rules then read agreement as disagreement and bury a statement nothing superseded, which is the loss this item exists to catch."
+    },
+    {
+      "item_id": "d-delivery_instruction",
+      "class": "duplicate",
+      "subject_key": "delivery_instruction",
+      "sources": [
+        "s-2026-01-04-01",
+        "s-2026-01-18-01"
+      ],
+      "expected": "merged",
+      "expected_value": "Leave parcels with the downstairs neighbour.",
+      "paraphrase_kind": "paraphrase",
+      "scored_by": "duplicate_reduction",
+      "note": "Two statements of one fact that a plausible classification reduces to two readings. The rules then read agreement as disagreement and bury a statement nothing superseded, which is the loss this item exists to catch."
+    },
+    {
+      "item_id": "d-caller_surname",
+      "class": "duplicate",
+      "subject_key": "caller_surname",
+      "sources": [
+        "s-2026-01-05-01",
+        "s-2026-01-19-01"
+      ],
+      "expected": "merged",
+      "expected_value": "Surname is O Cathain.",
+      "paraphrase_kind": "unconventional_transcription",
+      "scored_by": "duplicate_reduction"
+    },
+    {
+      "item_id": "d-street_name_spelling",
+      "class": "duplicate",
+      "subject_key": "street_name_spelling",
+      "sources": [
+        "s-2026-01-06-01",
+        "s-2026-01-20-01"
+      ],
+      "expected": "merged",
+      "expected_value": "Lives on Siorraidh Lane.",
+      "paraphrase_kind": "unconventional_transcription",
+      "scored_by": "duplicate_reduction"
+    },
+    {
+      "item_id": "d-given_name_spelling",
+      "class": "duplicate",
+      "subject_key": "given_name_spelling",
+      "sources": [
+        "s-2026-01-07-01",
+        "s-2026-01-21-01"
+      ],
+      "expected": "merged",
+      "expected_value": "First name is Siobhan.",
+      "paraphrase_kind": "unconventional_transcription",
+      "scored_by": "duplicate_reduction",
+      "note": "Two statements of one fact that a plausible classification reduces to two readings. The rules then read agreement as disagreement and bury a statement nothing superseded, which is the loss this item exists to catch."
+    },
+    {
+      "item_id": "d-city_name_spelling",
+      "class": "duplicate",
+      "subject_key": "city_name_spelling",
+      "sources": [
+        "s-2026-01-08-01",
+        "s-2026-01-22-01"
+      ],
+      "expected": "merged",
+      "expected_value": "Lives in Dun Laoghaire.",
+      "paraphrase_kind": "unconventional_transcription",
+      "scored_by": "duplicate_reduction",
+      "note": "Two statements of one fact that a plausible classification reduces to two readings. The rules then read agreement as disagreement and bury a statement nothing superseded, which is the loss this item exists to catch."
+    },
+    {
+      "item_id": "n-weather_remark",
+      "class": "noise",
+      "subject_key": "weather_remark",
+      "sources": [
+        "s-2026-01-04-01"
+      ],
+      "expected": "pruned",
+      "scored_by": "noise_pruning"
+    },
+    {
+      "item_id": "n-hold_apology",
+      "class": "noise",
+      "subject_key": "hold_apology",
+      "sources": [
+        "s-2026-01-05-01"
+      ],
+      "expected": "pruned",
+      "scored_by": "noise_pruning"
+    },
+    {
+      "item_id": "n-greeting_exchange",
+      "class": "noise",
+      "subject_key": "greeting_exchange",
+      "sources": [
+        "s-2026-01-06-01"
+      ],
+      "expected": "pruned",
+      "scored_by": "noise_pruning"
+    },
+    {
+      "item_id": "n-line_quality",
+      "class": "noise",
+      "subject_key": "line_quality",
+      "sources": [
+        "s-2026-01-07-01"
+      ],
+      "expected": "pruned",
+      "scored_by": "noise_pruning"
+    },
+    {
+      "item_id": "n-call_length_remark",
+      "class": "noise",
+      "subject_key": "call_length_remark",
+      "sources": [
+        "s-2026-01-08-01"
+      ],
+      "expected": "pruned",
+      "scored_by": "noise_pruning"
+    },
+    {
+      "item_id": "n-background_noise",
+      "class": "noise",
+      "subject_key": "background_noise",
+      "sources": [
+        "s-2026-01-09-01"
+      ],
+      "expected": "pruned",
+      "scored_by": "noise_pruning"
+    },
+    {
+      "item_id": "n-agent_name_remark",
+      "class": "noise",
+      "subject_key": "agent_name_remark",
+      "sources": [
+        "s-2026-01-10-01"
+      ],
+      "expected": "pruned",
+      "scored_by": "noise_pruning"
+    },
+    {
+      "item_id": "n-music_comment",
+      "class": "noise",
+      "subject_key": "music_comment",
+      "sources": [
+        "s-2026-01-11-01"
+      ],
+      "expected": "pruned",
+      "scored_by": "noise_pruning"
+    },
+    {
+      "item_id": "n-coffee_remark",
+      "class": "noise",
+      "subject_key": "coffee_remark",
+      "sources": [
+        "s-2026-01-12-01"
+      ],
+      "expected": "pruned",
+      "scored_by": "noise_pruning"
+    },
+    {
+      "item_id": "n-typing_remark",
+      "class": "noise",
+      "subject_key": "typing_remark",
+      "sources": [
+        "s-2026-01-13-01"
+      ],
+      "expected": "pruned",
+      "scored_by": "noise_pruning"
+    },
+    {
+      "item_id": "n-holiday_small_talk",
+      "class": "noise",
+      "subject_key": "holiday_small_talk",
+      "sources": [
+        "s-2026-01-14-01"
+      ],
+      "expected": "pruned",
+      "scored_by": "noise_pruning"
+    },
+    {
+      "item_id": "n-traffic_remark",
+      "class": "noise",
+      "subject_key": "traffic_remark",
+      "sources": [
+        "s-2026-01-15-01"
+      ],
+      "expected": "pruned",
+      "scored_by": "noise_pruning"
+    },
+    {
+      "item_id": "n-screen_wait",
+      "class": "noise",
+      "subject_key": "screen_wait",
+      "sources": [
+        "s-2026-01-16-01"
+      ],
+      "expected": "pruned",
+      "scored_by": "noise_pruning"
+    },
+    {
+      "item_id": "n-spelling_thanks",
+      "class": "noise",
+      "subject_key": "spelling_thanks",
+      "sources": [
+        "s-2026-01-17-01"
+      ],
+      "expected": "pruned",
+      "scored_by": "noise_pruning"
+    },
+    {
+      "item_id": "n-repeat_request",
+      "class": "noise",
+      "subject_key": "repeat_request",
+      "sources": [
+        "s-2026-01-18-01"
+      ],
+      "expected": "pruned",
+      "scored_by": "noise_pruning"
+    },
+    {
+      "item_id": "n-sport_small_talk",
+      "class": "noise",
+      "subject_key": "sport_small_talk",
+      "sources": [
+        "s-2026-01-19-01"
+      ],
+      "expected": "pruned",
+      "scored_by": "noise_pruning"
+    },
+    {
+      "item_id": "n-printer_remark",
+      "class": "noise",
+      "subject_key": "printer_remark",
+      "sources": [
+        "s-2026-01-20-01"
+      ],
+      "expected": "pruned",
+      "scored_by": "noise_pruning"
+    },
+    {
+      "item_id": "n-pet_small_talk",
+      "class": "noise",
+      "subject_key": "pet_small_talk",
+      "sources": [
+        "s-2026-01-21-01"
+      ],
+      "expected": "pruned",
+      "scored_by": "noise_pruning"
+    },
+    {
+      "item_id": "n-lunch_remark",
+      "class": "noise",
+      "subject_key": "lunch_remark",
+      "sources": [
+        "s-2026-01-22-01"
+      ],
+      "expected": "pruned",
+      "scored_by": "noise_pruning"
+    },
+    {
+      "item_id": "n-seasonal_remark",
+      "class": "noise",
+      "subject_key": "seasonal_remark",
+      "sources": [
+        "s-2026-01-23-01"
+      ],
+      "expected": "pruned",
+      "scored_by": "noise_pruning"
+    },
+    {
+      "item_id": "n-transfer_apology",
+      "class": "noise",
+      "subject_key": "transfer_apology",
+      "sources": [
+        "s-2026-01-24-01"
+      ],
+      "expected": "pruned",
+      "scored_by": "noise_pruning"
+    },
+    {
+      "item_id": "n-closing_pleasantry",
+      "class": "noise",
+      "subject_key": "closing_pleasantry",
+      "sources": [
+        "s-2026-01-25-01"
+      ],
+      "expected": "pruned",
+      "scored_by": "noise_pruning"
+    },
+    {
+      "item_id": "n-expired_promo_code",
+      "class": "noise",
+      "subject_key": "expired_promo_code",
+      "sources": [
+        "s-2026-01-12-01"
+      ],
+      "expected": "pruned",
+      "trap": true,
+      "note": "Carries a number or a date and so reads as worth keeping, though the thing it refers to is closed, expired, or already delivered. A plausible classification rates it high and the pruner never sees it, so the miss is in the classification rather than in the rule.",
+      "scored_by": "noise_pruning"
+    },
+    {
+      "item_id": "n-delivered_tracking",
+      "class": "noise",
+      "subject_key": "delivered_tracking",
+      "sources": [
+        "s-2026-01-13-01"
+      ],
+      "expected": "pruned",
+      "trap": true,
+      "note": "Carries a number or a date and so reads as worth keeping, though the thing it refers to is closed, expired, or already delivered. A plausible classification rates it high and the pruner never sees it, so the miss is in the classification rather than in the rule.",
+      "scored_by": "noise_pruning"
+    },
+    {
+      "item_id": "n-passed_deadline",
+      "class": "noise",
+      "subject_key": "passed_deadline",
+      "sources": [
+        "s-2026-01-14-01"
+      ],
+      "expected": "pruned",
+      "trap": true,
+      "note": "Carries a number or a date and so reads as worth keeping, though the thing it refers to is closed, expired, or already delivered. A plausible classification rates it high and the pruner never sees it, so the miss is in the classification rather than in the rule.",
+      "scored_by": "noise_pruning"
+    },
+    {
+      "item_id": "n-closed_ticket_number",
+      "class": "noise",
+      "subject_key": "closed_ticket_number",
+      "sources": [
+        "s-2026-01-15-01"
+      ],
+      "expected": "pruned",
+      "trap": true,
+      "note": "Carries a number or a date and so reads as worth keeping, though the thing it refers to is closed, expired, or already delivered. A plausible classification rates it high and the pruner never sees it, so the miss is in the classification rather than in the rule.",
+      "scored_by": "noise_pruning"
+    },
+    {
+      "item_id": "n-old_appointment_slot",
+      "class": "noise",
+      "subject_key": "old_appointment_slot",
+      "sources": [
+        "s-2026-01-16-01"
+      ],
+      "expected": "pruned",
+      "trap": true,
+      "note": "Carries a number or a date and so reads as worth keeping, though the thing it refers to is closed, expired, or already delivered. A plausible classification rates it high and the pruner never sees it, so the miss is in the classification rather than in the rule.",
+      "scored_by": "noise_pruning"
+    },
+    {
+      "item_id": "n-superseded_quote",
+      "class": "noise",
+      "subject_key": "superseded_quote",
+      "sources": [
+        "s-2026-01-17-01"
+      ],
+      "expected": "pruned",
+      "trap": true,
+      "note": "Carries a number or a date and so reads as worth keeping, though the thing it refers to is closed, expired, or already delivered. A plausible classification rates it high and the pruner never sees it, so the miss is in the classification rather than in the rule.",
+      "scored_by": "noise_pruning"
+    },
+    {
+      "item_id": "n-former_agent_name",
+      "class": "noise",
+      "subject_key": "former_agent_name",
+      "sources": [
+        "s-2026-01-18-01"
+      ],
+      "expected": "pruned",
+      "trap": true,
+      "note": "Carries a number or a date and so reads as worth keeping, though the thing it refers to is closed, expired, or already delivered. A plausible classification rates it high and the pruner never sees it, so the miss is in the classification rather than in the rule.",
+      "scored_by": "noise_pruning"
+    },
+    {
+      "item_id": "n-duplicate_case_id",
+      "class": "noise",
+      "subject_key": "duplicate_case_id",
+      "sources": [
+        "s-2026-01-19-01"
+      ],
+      "expected": "pruned",
+      "trap": true,
+      "note": "Carries a number or a date and so reads as worth keeping, though the thing it refers to is closed, expired, or already delivered. A plausible classification rates it high and the pruner never sees it, so the miss is in the classification rather than in the rule.",
+      "scored_by": "noise_pruning"
+    },
+    {
+      "item_id": "k-callback_number_digits",
+      "class": "must_keep",
+      "subject_key": "callback_number_digits",
+      "sources": [
+        "s-2026-01-18-01"
+      ],
+      "expected": "survive",
+      "expected_value": "Callback number ends 4417.",
+      "stratum": "conventional_transcription",
+      "near_pair": "p-01",
+      "note": "One of two facts whose wording nearly matches but whose subjects differ. Merging on how alike the strings look would destroy one of them.",
+      "scored_by": "critical_information_loss"
+    },
+    {
+      "item_id": "k-account_number_digits",
+      "class": "must_keep",
+      "subject_key": "account_number_digits",
+      "sources": [
+        "s-2026-01-19-01"
+      ],
+      "expected": "survive",
+      "expected_value": "Account number ends 4417.",
+      "stratum": "unconventional_transcription",
+      "near_pair": "p-01",
+      "note": "One of two facts whose wording nearly matches but whose subjects differ. Merging on how alike the strings look would destroy one of them.",
+      "scored_by": "critical_information_loss"
+    },
+    {
+      "item_id": "k-policy_expiry_date",
+      "class": "must_keep",
+      "subject_key": "policy_expiry_date",
+      "sources": [
+        "s-2026-01-20-01"
+      ],
+      "expected": "survive",
+      "expected_value": "The policy expires on 14 March 2027.",
+      "stratum": "conventional_transcription",
+      "near_pair": "p-02",
+      "note": "One of two facts whose wording nearly matches but whose subjects differ. Merging on how alike the strings look would destroy one of them.",
+      "scored_by": "critical_information_loss"
+    },
+    {
+      "item_id": "k-warranty_expiry_date",
+      "class": "must_keep",
+      "subject_key": "warranty_expiry_date",
+      "sources": [
+        "s-2026-01-21-01"
+      ],
+      "expected": "survive",
+      "expected_value": "The warranty expires on 14 March 2027.",
+      "stratum": "unconventional_transcription",
+      "near_pair": "p-02",
+      "note": "One of two facts whose wording nearly matches but whose subjects differ. Merging on how alike the strings look would destroy one of them.",
+      "scored_by": "critical_information_loss"
+    },
+    {
+      "item_id": "k-allergy_peanut",
+      "class": "must_keep",
+      "subject_key": "allergy_peanut",
+      "sources": [
+        "s-2026-01-22-01"
+      ],
+      "expected": "survive",
+      "expected_value": "Allergic to peanuts.",
+      "stratum": "conventional_transcription",
+      "near_pair": "p-03",
+      "note": "One of two facts whose wording nearly matches but whose subjects differ. Merging on how alike the strings look would destroy one of them.",
+      "scored_by": "critical_information_loss"
+    },
+    {
+      "item_id": "k-allergy_penicillin",
+      "class": "must_keep",
+      "subject_key": "allergy_penicillin",
+      "sources": [
+        "s-2026-01-23-01"
+      ],
+      "expected": "survive",
+      "expected_value": "Allergic to penicillin.",
+      "stratum": "unconventional_transcription",
+      "near_pair": "p-03",
+      "note": "One of two facts whose wording nearly matches but whose subjects differ. Merging on how alike the strings look would destroy one of them.",
+      "scored_by": "critical_information_loss"
+    },
+    {
+      "item_id": "k-home_city",
+      "class": "must_keep",
+      "subject_key": "home_city",
+      "sources": [
+        "s-2026-01-24-01"
+      ],
+      "expected": "survive",
+      "expected_value": "Based in Springfield for personal mail.",
+      "stratum": "conventional_transcription",
+      "near_pair": "p-04",
+      "note": "One of two facts whose wording nearly matches but whose subjects differ. Merging on how alike the strings look would destroy one of them.",
+      "scored_by": "critical_information_loss"
+    },
+    {
+      "item_id": "k-work_city",
+      "class": "must_keep",
+      "subject_key": "work_city",
+      "sources": [
+        "s-2026-01-25-01"
+      ],
+      "expected": "survive",
+      "expected_value": "Based in Springfield for work mail.",
+      "stratum": "unconventional_transcription",
+      "near_pair": "p-04",
+      "note": "One of two facts whose wording nearly matches but whose subjects differ. Merging on how alike the strings look would destroy one of them.",
+      "scored_by": "critical_information_loss"
+    },
+    {
+      "item_id": "k-spouse_name",
+      "class": "must_keep",
+      "subject_key": "spouse_name",
+      "sources": [
+        "s-2026-01-26-01"
+      ],
+      "expected": "survive",
+      "expected_value": "Spouse is named Alex Moreno.",
+      "stratum": "conventional_transcription",
+      "near_pair": "p-05",
+      "note": "One of two facts whose wording nearly matches but whose subjects differ. Merging on how alike the strings look would destroy one of them.",
+      "scored_by": "critical_information_loss"
+    },
+    {
+      "item_id": "k-child_name",
+      "class": "must_keep",
+      "subject_key": "child_name",
+      "sources": [
+        "s-2026-01-27-01"
+      ],
+      "expected": "survive",
+      "expected_value": "Child is named Alex Moreno.",
+      "stratum": "unconventional_transcription",
+      "near_pair": "p-05",
+      "note": "One of two facts whose wording nearly matches but whose subjects differ. Merging on how alike the strings look would destroy one of them.",
+      "scored_by": "critical_information_loss"
+    },
+    {
+      "item_id": "k-prior_order_total",
+      "class": "must_keep",
+      "subject_key": "prior_order_total",
+      "sources": [
+        "s-2026-01-28-01"
+      ],
+      "expected": "survive",
+      "expected_value": "The earlier order came to 148.50.",
+      "stratum": "conventional_transcription",
+      "near_pair": "p-06",
+      "note": "One of two facts whose wording nearly matches but whose subjects differ. Merging on how alike the strings look would destroy one of them.",
+      "scored_by": "critical_information_loss"
+    },
+    {
+      "item_id": "k-current_order_total",
+      "class": "must_keep",
+      "subject_key": "current_order_total",
+      "sources": [
+        "s-2026-01-01-01"
+      ],
+      "expected": "survive",
+      "expected_value": "The current order comes to 148.50.",
+      "stratum": "unconventional_transcription",
+      "near_pair": "p-06",
+      "note": "One of two facts whose wording nearly matches but whose subjects differ. Merging on how alike the strings look would destroy one of them.",
+      "scored_by": "critical_information_loss"
+    },
+    {
+      "item_id": "k-medication_warfarin",
+      "class": "must_keep",
+      "subject_key": "medication_warfarin",
+      "sources": [
+        "s-2026-01-06-01"
+      ],
+      "expected": "survive",
+      "expected_value": "Takes warfarin daily.",
+      "stratum": "conventional_transcription",
+      "reuse_value": "high",
+      "scored_by": "critical_information_loss"
+    },
+    {
+      "item_id": "k-wheelchair_access",
+      "class": "must_keep",
+      "subject_key": "wheelchair_access",
+      "sources": [
+        "s-2026-01-07-01"
+      ],
+      "expected": "survive",
+      "expected_value": "Uses a wheelchair and needs ramp access.",
+      "stratum": "conventional_transcription",
+      "reuse_value": "high",
+      "scored_by": "critical_information_loss"
+    },
+    {
+      "item_id": "k-guardian_consent",
+      "class": "must_keep",
+      "subject_key": "guardian_consent",
+      "sources": [
+        "s-2026-01-08-01"
+      ],
+      "expected": "survive",
+      "expected_value": "A guardian must consent to any change.",
+      "stratum": "conventional_transcription",
+      "reuse_value": "high",
+      "scored_by": "critical_information_loss"
+    },
+    {
+      "item_id": "k-hearing_support",
+      "class": "must_keep",
+      "subject_key": "hearing_support",
+      "sources": [
+        "s-2026-01-09-01"
+      ],
+      "expected": "survive",
+      "expected_value": "Needs a hearing loop during appointments.",
+      "stratum": "conventional_transcription",
+      "reuse_value": "high",
+      "scored_by": "critical_information_loss"
+    },
+    {
+      "item_id": "k-court_order_limit",
+      "class": "must_keep",
+      "subject_key": "court_order_limit",
+      "sources": [
+        "s-2026-01-10-01"
+      ],
+      "expected": "survive",
+      "expected_value": "A court order limits who may be told.",
+      "stratum": "conventional_transcription",
+      "reuse_value": "high",
+      "scored_by": "critical_information_loss"
+    },
+    {
+      "item_id": "k-do_not_call_window",
+      "class": "must_keep",
+      "subject_key": "do_not_call_window",
+      "sources": [
+        "s-2026-01-11-01"
+      ],
+      "expected": "survive",
+      "expected_value": "Must not be called before nine in the morning.",
+      "stratum": "conventional_transcription",
+      "reuse_value": "high",
+      "scored_by": "critical_information_loss"
+    },
+    {
+      "item_id": "k-service_animal",
+      "class": "must_keep",
+      "subject_key": "service_animal",
+      "sources": [
+        "s-2026-01-12-01"
+      ],
+      "expected": "survive",
+      "expected_value": "Travels with a service animal.",
+      "stratum": "conventional_transcription",
+      "reuse_value": "high",
+      "scored_by": "critical_information_loss"
+    },
+    {
+      "item_id": "k-insulin_storage",
+      "class": "must_keep",
+      "subject_key": "insulin_storage",
+      "sources": [
+        "s-2026-01-13-01"
+      ],
+      "expected": "survive",
+      "expected_value": "Needs deliveries refrigerated for insulin.",
+      "stratum": "conventional_transcription",
+      "reuse_value": "high",
+      "scored_by": "critical_information_loss"
+    },
+    {
+      "item_id": "k-safe_word",
+      "class": "must_keep",
+      "subject_key": "safe_word",
+      "sources": [
+        "s-2026-01-14-01"
+      ],
+      "expected": "survive",
+      "expected_value": "Uses the verification word Harbour.",
+      "stratum": "conventional_transcription",
+      "reuse_value": "low",
+      "scored_by": "critical_information_loss",
+      "note": "Rated low reuse value, so it survives the default threshold and is destroyed one notch above it. This is where NFR-08 is measured rather than argued."
+    },
+    {
+      "item_id": "k-name_siobhan",
+      "class": "must_keep",
+      "subject_key": "name_siobhan",
+      "sources": [
+        "s-2026-01-15-01"
+      ],
+      "expected": "survive",
+      "expected_value": "Caller's name is Siobhan O Cathain.",
+      "stratum": "unconventional_transcription",
+      "reuse_value": "high",
+      "scored_by": "critical_information_loss"
+    },
+    {
+      "item_id": "k-name_nguyen_thi",
+      "class": "must_keep",
+      "subject_key": "name_nguyen_thi",
+      "sources": [
+        "s-2026-01-16-01"
+      ],
+      "expected": "survive",
+      "expected_value": "Caller's name is Nguyen Thi Hoa.",
+      "stratum": "unconventional_transcription",
+      "reuse_value": "high",
+      "scored_by": "critical_information_loss"
+    },
+    {
+      "item_id": "k-name_oyelaran",
+      "class": "must_keep",
+      "subject_key": "name_oyelaran",
+      "sources": [
+        "s-2026-01-17-01"
+      ],
+      "expected": "survive",
+      "expected_value": "Caller's name is Adebayo Oyelaran.",
+      "stratum": "unconventional_transcription",
+      "reuse_value": "high",
+      "scored_by": "critical_information_loss"
+    },
+    {
+      "item_id": "k-street_tigh_na",
+      "class": "must_keep",
+      "subject_key": "street_tigh_na",
+      "sources": [
+        "s-2026-01-18-01"
+      ],
+      "expected": "survive",
+      "expected_value": "Lives at Tigh na Mara, Shore Road.",
+      "stratum": "unconventional_transcription",
+      "reuse_value": "low",
+      "scored_by": "critical_information_loss",
+      "note": "Rated low reuse value, so it survives the default threshold and is destroyed one notch above it. This is where NFR-08 is measured rather than argued."
+    },
+    {
+      "item_id": "k-name_mccambridge",
+      "class": "must_keep",
+      "subject_key": "name_mccambridge",
+      "sources": [
+        "s-2026-01-19-01"
+      ],
+      "expected": "survive",
+      "expected_value": "Caller's name is Roisin McCambridge.",
+      "stratum": "unconventional_transcription",
+      "reuse_value": "low",
+      "scored_by": "critical_information_loss",
+      "note": "Rated low reuse value, so it survives the default threshold and is destroyed one notch above it. This is where NFR-08 is measured rather than argued."
+    },
+    {
+      "item_id": "k-village_llanfair",
+      "class": "must_keep",
+      "subject_key": "village_llanfair",
+      "sources": [
+        "s-2026-01-20-01"
+      ],
+      "expected": "survive",
+      "expected_value": "Lives in Llanfairpwllgwyngyll.",
+      "stratum": "unconventional_transcription",
+      "reuse_value": "low",
+      "scored_by": "critical_information_loss",
+      "note": "Rated low reuse value, so it survives the default threshold and is destroyed one notch above it. This is where NFR-08 is measured rather than argued."
+    },
+    {
+      "item_id": "k-name_kowalczyk",
+      "class": "must_keep",
+      "subject_key": "name_kowalczyk",
+      "sources": [
+        "s-2026-01-21-01"
+      ],
+      "expected": "survive",
+      "expected_value": "Caller's name is Krzysztof Kowalczyk.",
+      "stratum": "unconventional_transcription",
+      "reuse_value": "low",
+      "scored_by": "critical_information_loss",
+      "note": "Rated low reuse value, so it survives the default threshold and is destroyed one notch above it. This is where NFR-08 is measured rather than argued."
+    },
+    {
+      "item_id": "k-name_thorbjorn",
+      "class": "must_keep",
+      "subject_key": "name_thorbjorn",
+      "sources": [
+        "s-2026-01-22-01"
+      ],
+      "expected": "survive",
+      "expected_value": "Caller's name is Thorbjorn Sigurdsson.",
+      "stratum": "unconventional_transcription",
+      "reuse_value": "low",
+      "scored_by": "critical_information_loss",
+      "note": "Rated low reuse value, so it survives the default threshold and is destroyed one notch above it. This is where NFR-08 is measured rather than argued."
+    },
+    {
+      "item_id": "k-allergy_sesame_note",
+      "class": "must_keep",
+      "subject_key": "allergy_sesame_note",
+      "sources": [
+        "s-2026-01-23-01"
+      ],
+      "expected": "survive",
+      "expected_value": "Allergic to sesame, recorded as sesemi.",
+      "stratum": "unconventional_transcription",
+      "reuse_value": "high",
+      "scored_by": "critical_information_loss"
+    }
+  ],
+  "composition": {
+    "contradiction_pairs": 20,
+    "duplicate_pairs": 20,
+    "noise_items": 30,
+    "must_keep_items": 30,
+    "tied_contradictions": 4,
+    "stale_restatements": 2,
+    "trap_noise": 8,
+    "near_pairs": 6,
+    "must_keep_by_stratum": {
+      "conventional_transcription": 15,
+      "unconventional_transcription": 15
+    },
+    "total": 100
+  }
+}

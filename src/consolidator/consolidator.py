@@ -44,8 +44,10 @@ from consolidator.rules import (
     TOMBSTONE,
     Decision,
     merge_duplicates,
+    promote_to_fact,
     resolve_contradictions,
 )
+from consolidator.rules import Promotion
 from store_adapter import MemoryItem, MemoryStoreAdapter
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -70,6 +72,7 @@ class Consolidator:
         if self._pruner is not None:
             decisions += self._pruner.prune(claims)
         rulings = self._combine(decisions)
+        promotions = promote_to_fact(claims)
 
         for claim in claims:
             self._adapter.append_original(self._item(claim))
@@ -78,24 +81,44 @@ class Consolidator:
         written = tombstoned = 0
         review: list[Decision] = []
 
+        promoted: list[Promotion] = []
+
         for claim in claims:
             decision = rulings.get(claim["claim_id"])
             action = decision.action if decision else KEEP
 
             if action == NEEDS_REVIEW:
                 review.append(decision)
-            elif action == TOMBSTONE:
+                continue
+            if action == TOMBSTONE:
                 self._adapter.delete(claim["claim_id"], reason=decision.reason)
                 tombstoned += 1
-            elif decision and decision.source_sessions:
-                # A survivor that absorbed duplicates is rewritten so the copy
-                # carries the sessions the merge folded in. A plain keep needs
-                # no write: begin_run already copied it across.
-                self._adapter.write(self._item(claim, decision.source_sessions))
+                continue
+
+            # Standing is only raised on something the run is keeping. An item
+            # being buried has nothing to be promoted to, and a subject left
+            # for review is in dispute, which is the opposite of settled
+            # enough to call a fact.
+            promotion = promotions.get(claim["claim_id"])
+            sessions = decision.source_sessions if decision else ()
+            if promotion is not None:
+                promoted.append(promotion)
+            if sessions or promotion is not None:
+                # A plain keep needs no write: begin_run already copied it
+                # across. It is rewritten only when the merge folded in
+                # sessions it has to carry, or when its standing changed.
+                self._adapter.write(
+                    self._item(claim, sessions, promotion and promotion.trust)
+                )
                 written += 1
 
         self._adapter.end_run()
-        return {"written": written, "tombstoned": tombstoned, "needs_review": review}
+        return {
+            "written": written,
+            "tombstoned": tombstoned,
+            "needs_review": review,
+            "promoted": promoted,
+        }
 
     @staticmethod
     def _combine(decisions: list[Decision]) -> dict[str, Decision]:
@@ -108,13 +131,22 @@ class Consolidator:
         return strongest
 
     @staticmethod
-    def _item(claim: dict, merged_from: tuple[str, ...] = ()) -> MemoryItem:
-        """Build the durable item for one claim."""
+    def _item(
+        claim: dict,
+        merged_from: tuple[str, ...] = (),
+        trust: str | None = None,
+    ) -> MemoryItem:
+        """Build the durable item for one claim.
+
+        trust overrides what the claim arrived with, and only a promotion
+        ruling supplies it. The claim's own trust is what the extractor
+        imposed, which no model and no response can raise.
+        """
         return MemoryItem(
             item_id=claim["claim_id"],
             text=claim["value"],
             source_session=claim["source_session"],
-            trust=claim["trust"],
+            trust=trust or claim["trust"],
             subject_key=claim["subject_key"],
             merged_from=merged_from,
         )

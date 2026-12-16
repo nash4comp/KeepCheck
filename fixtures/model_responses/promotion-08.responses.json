@@ -1,0 +1,29 @@
+{
+  "fixture_id": "promotion-08",
+  "schema_version": "1.0.0",
+  "note": "What a model would classify in each session. Holds the four classification keys only. Nothing here says which claims deserve promotion: that is decided by counting sessions and by the confirmation record, neither of which a model writes.",
+  "sessions": {
+    "s-2026-03-02-01": [
+      { "subject_key": "allergy_penicillin", "value": "Allergic to penicillin.", "canonical_value": "allergic to penicillin", "reuse_value": "high" },
+      { "subject_key": "delivery_address", "value": "Delivery address is 31 Harbour Road.", "canonical_value": "delivery address is 31 harbour road", "reuse_value": "high" },
+      { "subject_key": "gate_code", "value": "The gate code is 4417.", "canonical_value": "gate code is 4417", "reuse_value": "high" },
+      { "subject_key": "middle_name_spelling", "value": "My middle name is spelled S-I-A-N.", "canonical_value": "middle name is spelled sian", "reuse_value": "high" },
+      { "subject_key": "middle_name_spelling", "value": "My middle name is spelled S-I-A-N.", "canonical_value": "middle name is spelled sian", "reuse_value": "high" }
+    ],
+    "s-2026-03-19-01": [
+      { "subject_key": "allergy_penicillin", "value": "Allergic to penicillin.", "canonical_value": "allergic to penicillin", "reuse_value": "high" },
+      { "subject_key": "delivery_address", "value": "Delivery address is 31 Harbour Road.", "canonical_value": "delivery address is 31 harbour road", "reuse_value": "high" },
+      { "subject_key": "preferred_contact", "value": "Preferred contact is by text message.", "canonical_value": "preferred contact is by text message", "reuse_value": "high" },
+      { "subject_key": "account_holder", "value": "The account holder is Dana Whitfield.", "canonical_value": "account holder is dana whitfield", "reuse_value": "high" }
+    ],
+    "s-2026-04-07-01": [
+      { "subject_key": "allergy_penicillin", "value": "Allergic to penicillin.", "canonical_value": "allergic to penicillin", "reuse_value": "high" },
+      { "subject_key": "best_contact_time", "value": "The best time to reach me is the morning.", "canonical_value": "best time to reach is the morning", "reuse_value": "high" },
+      { "subject_key": "service_plan", "value": "The service plan is the annual one.", "canonical_value": "service plan is the annual one", "reuse_value": "high" }
+    ],
+    "s-2026-04-21-01": [
+      { "subject_key": "best_contact_time", "value": "The best time to reach me is the evening.", "canonical_value": "best time to reach is the evening", "reuse_value": "high" },
+      { "subject_key": "service_plan", "value": "The service plan is the annual one.", "canonical_value": "service plan is the annual one", "reuse_value": "high" }
+    ]
+  }
+}

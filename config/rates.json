@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "note": "Published list prices, read from the provider's public pricing page. This is not an invoice. No run in this repository has called a provider, so nothing here has been billed; every cost figure derived from this file is a rate-card estimate applied to an approximate token count and is labeled as such wherever it is reported.",
+  "source": {
+    "provider": "Anthropic",
+    "url": "https://www.anthropic.com/claude/haiku",
+    "retrieved": "2026-12-15"
+  },
+  "currency": "USD",
+  "unit": "per million tokens",
+  "model": {
+    "id": "claude-haiku-5-5",
+    "why": "M4 is specified as a low-cost call with a constrained output schema, so the cheapest model that can hold to a schema is the right one to price the design against.",
+    "input_per_million": 0.10,
+    "output_per_million": 0.50,
+    "applies_below_tokens": 100000,
+    "above_threshold": {
+      "input_per_million": 0.50,
+      "output_per_million": 2.50
+    }
+  },
+  "discounts_not_applied": {
+    "why": "A measurement should price the plain path. Caching and batching would both lower the figure, and claiming their benefit without having exercised them would overstate the result.",
+    "prompt_caching_read_per_million": 0.01,
+    "batch_multiplier": 0.5
+  }
+}

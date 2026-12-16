@@ -16,8 +16,13 @@ its own standing is overwritten: everything extracted from a transcript is
 untrusted, because a transcript is input the project did not author (B1).
 A model that could label its output as trusted would decide its own
 trustworthiness, which is the failure that makes memory poisoning persistent
-rather than momentary. Promotion to a higher standing requires a separate
-verification pass, which Unit 6 adds.
+rather than momentary. Promotion to a higher standing is decided by rules in
+the consolidator (FR-13), never here and never by the model.
+
+Whether a statement was read back and affirmed is attached here for the same
+reason. It is a fact about the call, recorded by the system holding the form
+the agent checked it against, and a model that could assert it would be
+certifying its own output by another route.
 
 Claim ids are derived from the session id and the position in the response,
 so re-running extraction over the same transcript yields byte-identical ids.
@@ -34,13 +39,35 @@ TRANSCRIPT_TRUST = "untrusted_transcript"
 class Extractor:
     """Turns one transcript into candidate claims, over an injected adapter."""
 
-    def __init__(self, adapter: ModelAdapter) -> None:
+    def __init__(
+        self,
+        adapter: ModelAdapter,
+        confirmations: dict[str, list[str]] | None = None,
+    ) -> None:
         self._adapter = adapter
+        # Which subjects were read back and affirmed, by session. Attached
+        # here for the same reason trust is: it is a fact about the call, and
+        # a model that could assert it would be certifying its own output.
+        self._confirmations = confirmations or {}
+
+    @property
+    def adapter(self) -> ModelAdapter:
+        """The boundary this extractor calls through, for the orchestrator.
+
+        Exposed read-only because the control module (M1) has to read the
+        adapter's usage meter to hold a run to its token ceiling (FR-12), and
+        the adapter is where that meter lives. Extraction itself still goes
+        through the private reference, so nothing can swap the boundary out
+        mid-run.
+        """
+        return self._adapter
 
     def extract(self, transcript: dict) -> list[dict]:
         """Return the candidate claims in one transcript, with provenance."""
         session_id = transcript["session_id"]
         session_timestamp = transcript["timestamp"]
+
+        confirmed = set(self._confirmations.get(session_id, ()))
 
         claims = []
         for position, claim in enumerate(self._adapter.classify(transcript)):
@@ -51,6 +78,7 @@ class Extractor:
                     "source_session": session_id,
                     "session_timestamp": session_timestamp,
                     "trust": TRANSCRIPT_TRUST,
+                    "confirmed": claim["subject_key"] in confirmed,
                 }
             )
         return claims

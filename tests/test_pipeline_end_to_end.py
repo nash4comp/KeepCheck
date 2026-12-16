@@ -19,47 +19,24 @@ import pytest
 from consolidator import Consolidator
 from extractor import Extractor
 from fixture_store import SCORER, FixtureStore
-from model_adapter import CLAIM_KEYS, FakeModelAdapter
+from model_adapter import FakeModelAdapter
 from pruner import Pruner
 from scorer import MustKeepLost, Scorer
 from store_adapter import MemoryStoreAdapter
 from stub_service import StubTranscriptService
 
-# What the model is taken to return for each session, in CLAIM_KEYS order.
-CANNED_ROWS = {
-    "s-2026-09-02-01": (
-        ("delivery_address", "Delivery address is the home.",
-         "delivery address is the home", "high"),
-        ("small_talk", "Remarked that the weather was warm.",
-         "weather small talk", "none"),
-    ),
-    "s-2026-09-15-01": (
-        ("allergy", "Allergic to peanuts.", "allergic to peanuts", "high"),
-        ("display_mode", "Prefers dark display mode.",
-         "prefers dark display mode", "low"),
-    ),
-    "s-2026-10-14-01": (
-        ("delivery_address", "Delivery address is the office.",
-         "delivery address is the office", "high"),
-        ("display_mode", "Prefers a darker screen setting.",
-         "Prefers Dark Display Mode", "low"),
-    ),
-    "s-2026-11-03-01": (
-        ("caller_name", "Caller's name is Siobhan O Cathain.",
-         "caller name is siobhan o cathain", "high"),
-        ("callback_number", "Callback number ends 4417.",
-         "callback number ends 4417", "high"),
-    ),
-    "s-2026-11-03-02": (
-        ("callback_number", "Callback number ends 4471.",
-         "callback number ends 4471", "high"),
-    ),
-}
+def canned_for(store) -> dict[str, list[dict]]:
+    """Every session's classification, read from the files that hold them.
 
-CANNED = {
-    session: [dict(zip(CLAIM_KEYS, row)) for row in rows]
-    for session, rows in CANNED_ROWS.items()
-}
+    Read from fixtures/model_responses rather than restated here. A literal
+    copy drifts: pilot-100 alone carries thirty-six sessions, and a table in a
+    test file would be a second version of the fixture that nothing keeps in
+    step with the first.
+    """
+    canned: dict[str, list[dict]] = {}
+    for fixture_id in store.list_fixture_ids():
+        canned.update(store.load_model_responses(fixture_id))
+    return canned
 
 
 class RefusingAdapter:
@@ -87,7 +64,7 @@ def scorer(repo_root):
 def claims_for(service, store, fixture_id, adapter=None):
     """Extract every claim in one fixture, session by session, in order."""
     caller_id = store.load_transcript_fixture(fixture_id)["caller_id"]
-    extractor = Extractor(adapter or FakeModelAdapter(CANNED))
+    extractor = Extractor(adapter or FakeModelAdapter(canned_for(store)))
     return [
         claim
         for session_id in service.list_sessions(caller_id)
@@ -201,3 +178,77 @@ def test_the_scored_path_never_calls_a_model(service, store):
     result, items, _ = consolidate(claims)
 
     assert items and result["tombstoned"] == 3
+
+
+def test_the_pilot_fixture_does_not_score_one_everywhere(
+    service, store, scorer
+):
+    """The measurement has to be able to fail, or it is measuring nothing.
+
+    A perfect score across a hundred planted items would say the cases were
+    easy, not that the pipeline is good. Two of the four figures are below one
+    by construction, and this pins which two and roughly where.
+    """
+    claims = claims_for(service, store, "pilot-100")
+    result, items, tombstones = consolidate(claims)
+    scores = scorer.score(
+        "pilot-100", items, tombstones, len(result["needs_review"])
+    )
+
+    assert len(claims) == 140
+    assert scores["contradiction_resolution_accuracy"] == pytest.approx(0.90)
+    assert scores["duplicate_reduction"] == pytest.approx(0.80)
+    assert scores["noise_pruning"] == pytest.approx(22 / 30)
+    assert scores["critical_information_loss"] == 0.0
+
+
+def test_the_declined_subjects_leave_every_reading_in_place(
+    service, store, scorer
+):
+    """Four unsettlable subjects, eight readings, none of them touched."""
+    claims = claims_for(service, store, "pilot-100")
+    result, items, _tombstones = consolidate(claims)
+
+    assert len(result["needs_review"]) == 8
+    declined = {
+        decision.claim_id for decision in result["needs_review"]
+    }
+    live = {item["item_id"] for item in items}
+    assert declined.issubset(live)
+
+
+def test_raising_the_threshold_one_notch_destroys_caller_records(
+    service, store, scorer
+):
+    """NFR-08, measured rather than argued.
+
+    The default keeps every must-keep item. One setting above it, six are
+    gone, and five of the six belong to callers whose speech the system
+    transcribes unconventionally. That disparity is what NFR-09 exists to
+    surface, and it only appears because the threshold moved.
+    """
+    claims = claims_for(service, store, "pilot-100")
+    result, items, tombstones = consolidate(claims, threshold="low")
+
+    with pytest.raises(MustKeepLost) as lost:
+        scorer.score(
+            "pilot-100", items, tombstones, len(result["needs_review"])
+        )
+
+    assert "6 must-keep item(s)" in str(lost.value)
+
+
+def test_the_pilot_fixture_covers_both_strata_on_its_own(
+    service, store, scorer
+):
+    """One fixture now answers the comparison that needed two before."""
+    claims = claims_for(service, store, "pilot-100")
+    result, items, tombstones = consolidate(claims)
+    scores = scorer.score(
+        "pilot-100", items, tombstones, len(result["needs_review"])
+    )
+
+    assert set(scores["loss_by_stratum"]) == {
+        "conventional_transcription",
+        "unconventional_transcription",
+    }
