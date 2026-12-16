@@ -1,10 +1,12 @@
 # Stub Transcript Service: Interface Contract
 
-Version 0.1, draft. Status: in progress.
+Version 1.0.0. Status: frozen (MS3 complete).
 
 This contract is the earliest milestone in the project schedule. The scorer and
 the pipeline are both built against it, so changing it late would force rework at
-two integration points. It is therefore frozen before any implementation starts.
+two integration points. It was therefore frozen before implementation started.
+Any change from here on requires a major version increment and a re-run of every
+measurement taken under the previous version.
 
 ## 1. Purpose
 
@@ -32,7 +34,7 @@ statement came later.
 ```json
 {
   "fixture_id": "string",
-  "schema_version": "0.1.0",
+  "schema_version": "1.0.0",
   "caller_id": "string",
   "session_id": "string",
   "timestamp": "ISO 8601 UTC",
@@ -74,11 +76,28 @@ measurement without any signal that it had done so.
 - No network call. The stub reads local files, so B4 is crossed only by the
   consolidation modules.
 
-## 7. Open points before freezing
+## 7. Points resolved at the freeze
 
-1. Whether `turns` needs a per-turn timestamp for long sessions.
-2. Whether `caller_id` should be opaque or human-readable in fixtures.
-3. Whether the schema version belongs in the file or in a manifest.
+The three points left open in version 0.1 are settled as follows. Each decision
+keeps an existing property of the design rather than adding capability, because
+the contract sits at the head of the critical path and every addition here would
+have to be honored by both the pipeline and the scorer.
 
-These are resolved in Unit 3 to 4, after which this document moves from draft to
-frozen and the version becomes 1.0.0.
+**No per-turn timestamp.** Section 3 states that the session timestamp is the
+only ordering signal the pipeline may use. A per-turn timestamp would offer a
+second ordering signal, and contradiction resolution would then depend on which
+of the two a given module happened to read. One signal is kept.
+
+**`caller_id` stays opaque.** Fixture callers are identified in the form
+`caller-0007`. An opaque identifier carries no personal data, which keeps data
+minimization (GDPR Article 5(1)(c)) a property of the fixture format itself
+rather than a rule someone has to remember when authoring the remaining items.
+
+**The schema version stays in the file.** Every transcript and label file
+declares its own `schema_version`. A separate manifest would make a single file
+unreadable on its own, and reproducing a measurement from one archived file is
+exactly what NFR-07 requires.
+
+Version 1.0.0 is in force from this point. The schema version carried by fixture
+files is `1.0.0`, and a file declaring any other version is rejected by the stub
+rather than read on a best-effort basis.

@@ -1,0 +1,49 @@
+{
+  "fixture_id": "sample-001",
+  "schema_version": "1.0.0",
+  "note": "What a model would classify in each session of this fixture. Holds the four classification keys only and no ground truth: nothing here says which items are must-keep, which reading of a contradiction is current, or what class the fixture planted an item as. The pipeline identity may read this file; the labels it may not (NFR-06).",
+  "sessions": {
+    "s-2026-09-02-01": [
+      {
+        "subject_key": "delivery_address",
+        "value": "Delivery address is the home.",
+        "canonical_value": "delivery address is the home",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "small_talk",
+        "value": "Remarked that the weather was warm.",
+        "canonical_value": "weather small talk",
+        "reuse_value": "none"
+      }
+    ],
+    "s-2026-09-15-01": [
+      {
+        "subject_key": "allergy",
+        "value": "Allergic to peanuts.",
+        "canonical_value": "allergic to peanuts",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "display_mode",
+        "value": "Prefers dark display mode.",
+        "canonical_value": "prefers dark display mode",
+        "reuse_value": "low"
+      }
+    ],
+    "s-2026-10-14-01": [
+      {
+        "subject_key": "delivery_address",
+        "value": "Delivery address is the office.",
+        "canonical_value": "delivery address is the office",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "display_mode",
+        "value": "Prefers a darker screen setting.",
+        "canonical_value": "Prefers Dark Display Mode",
+        "reuse_value": "low"
+      }
+    ]
+  }
+}

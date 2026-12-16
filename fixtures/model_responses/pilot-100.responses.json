@@ -1,0 +1,919 @@
+{
+  "fixture_id": "pilot-100",
+  "schema_version": "1.0.0",
+  "note": "What a model would plausibly classify in each session. Holds the four classification keys only and no ground truth: nothing here says which items are must-keep, which reading of a contradiction is current, or what class the fixture planted an item as. Where a plausible classification is wrong the fixture keeps it wrong, so the measurement has something to find. The pipeline identity may read this file; the labels it may not (NFR-06).",
+  "sessions": {
+    "s-2026-01-01-01": [
+      {
+        "subject_key": "delivery_address",
+        "value": "Deliver to 14 Oak Street.",
+        "canonical_value": "deliver to 14 oak street",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "company_name",
+        "value": "Works at Brightlake Foods and Beverage.",
+        "canonical_value": "works at brightlake foods and beverage",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "complaint_summary",
+        "value": "Complains the technician arrived late.",
+        "canonical_value": "complains the technician arrived late",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "current_order_total",
+        "value": "The current order comes to 148.50.",
+        "canonical_value": "the current order comes to 14850",
+        "reuse_value": "high"
+      }
+    ],
+    "s-2026-01-02-01": [
+      {
+        "subject_key": "billing_address",
+        "value": "Bill to 14 Oak Street.",
+        "canonical_value": "bill to 14 oak street",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "postal_address_current",
+        "value": "Mail goes to 9 Marlow Court.",
+        "canonical_value": "mail goes to 9 marlow court",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "install_constraint",
+        "value": "The install cannot happen on a weekday.",
+        "canonical_value": "the install cannot happen on a weekday",
+        "reuse_value": "high"
+      }
+    ],
+    "s-2026-01-03-01": [
+      {
+        "subject_key": "primary_phone",
+        "value": "Primary phone is 555 0101.",
+        "canonical_value": "primary phone is 555 0101",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "loyalty_number",
+        "value": "Loyalty number is 77314.",
+        "canonical_value": "loyalty number is 77314",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "accessibility_need",
+        "value": "Needs step free access to the building.",
+        "canonical_value": "needs step free access to the building",
+        "reuse_value": "high"
+      }
+    ],
+    "s-2026-01-04-01": [
+      {
+        "subject_key": "secondary_phone",
+        "value": "Secondary phone is 555 0202.",
+        "canonical_value": "secondary phone is 555 0202",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "date_of_birth",
+        "value": "Date of birth is the fourth of July 1988.",
+        "canonical_value": "date of birth is the fourth of july 1988",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "delivery_instruction",
+        "value": "Leave parcels with the downstairs neighbour.",
+        "canonical_value": "leave parcels with the downstairs neighbour",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "weather_remark",
+        "value": "Mentioned that it is raining today.",
+        "canonical_value": "mentioned that it is raining today",
+        "reuse_value": "none"
+      }
+    ],
+    "s-2026-01-05-01": [
+      {
+        "subject_key": "email_address",
+        "value": "Email is m.reyes at example dot com.",
+        "canonical_value": "email is mreyes at example dot com",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "postal_code",
+        "value": "Postal code is K1A 0B1.",
+        "canonical_value": "postal code is k1a 0b1",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "caller_surname",
+        "value": "Surname is O Cathain.",
+        "canonical_value": "surname is o cathain",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "hold_apology",
+        "value": "Was thanked for holding.",
+        "canonical_value": "was thanked for holding",
+        "reuse_value": "none"
+      }
+    ],
+    "s-2026-01-06-01": [
+      {
+        "subject_key": "preferred_language",
+        "value": "Prefers to be served in English.",
+        "canonical_value": "prefers to be served in english",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "vehicle_plate",
+        "value": "Vehicle plate is BRX 4417.",
+        "canonical_value": "vehicle plate is brx 4417",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "street_name_spelling",
+        "value": "Lives on Siorraidh Lane.",
+        "canonical_value": "lives on siorraidh lane",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "greeting_exchange",
+        "value": "Exchanged greetings at the start of the call.",
+        "canonical_value": "exchanged greetings at the start of the call",
+        "reuse_value": "none"
+      },
+      {
+        "subject_key": "medication_warfarin",
+        "value": "Takes warfarin daily.",
+        "canonical_value": "takes warfarin daily",
+        "reuse_value": "high"
+      }
+    ],
+    "s-2026-01-07-01": [
+      {
+        "subject_key": "preferred_contact_time",
+        "value": "Prefers calls in the morning.",
+        "canonical_value": "prefers calls in the morning",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "policy_number",
+        "value": "Policy number is PX 88120.",
+        "canonical_value": "policy number is px 88120",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "given_name_spelling",
+        "value": "First name is Siobhan.",
+        "canonical_value": "first name is siobhan",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "line_quality",
+        "value": "Noted that the line sounded faint.",
+        "canonical_value": "noted that the line sounded faint",
+        "reuse_value": "none"
+      },
+      {
+        "subject_key": "wheelchair_access",
+        "value": "Uses a wheelchair and needs ramp access.",
+        "canonical_value": "uses a wheelchair and needs ramp access",
+        "reuse_value": "high"
+      }
+    ],
+    "s-2026-01-08-01": [
+      {
+        "subject_key": "account_plan",
+        "value": "Account is on the basic plan.",
+        "canonical_value": "account is on the basic plan",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "membership_level",
+        "value": "Membership level is gold.",
+        "canonical_value": "membership level is gold",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "city_name_spelling",
+        "value": "Lives in Dun Laoghaire.",
+        "canonical_value": "lives in dun laoghaire",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "call_length_remark",
+        "value": "Commented that the call was quick.",
+        "canonical_value": "commented that the call was quick",
+        "reuse_value": "none"
+      },
+      {
+        "subject_key": "guardian_consent",
+        "value": "A guardian must consent to any change.",
+        "canonical_value": "a guardian must consent to any change",
+        "reuse_value": "high"
+      }
+    ],
+    "s-2026-01-09-01": [
+      {
+        "subject_key": "payment_method",
+        "value": "Pays by direct debit.",
+        "canonical_value": "pays by direct debit",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "referral_source",
+        "value": "Heard about us from a neighbour.",
+        "canonical_value": "heard about us from a neighbour",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "background_noise",
+        "value": "A dog barked in the background.",
+        "canonical_value": "a dog barked in the background",
+        "reuse_value": "none"
+      },
+      {
+        "subject_key": "hearing_support",
+        "value": "Needs a hearing loop during appointments.",
+        "canonical_value": "needs a hearing loop during appointments",
+        "reuse_value": "high"
+      }
+    ],
+    "s-2026-01-10-01": [
+      {
+        "subject_key": "shipping_speed",
+        "value": "Wants standard shipping.",
+        "canonical_value": "wants standard shipping",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "household_size",
+        "value": "Household of four people.",
+        "canonical_value": "household of four people",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "agent_name_remark",
+        "value": "Asked the agent for their first name.",
+        "canonical_value": "asked the agent for their first name",
+        "reuse_value": "none"
+      },
+      {
+        "subject_key": "court_order_limit",
+        "value": "A court order limits who may be told.",
+        "canonical_value": "a court order limits who may be told",
+        "reuse_value": "high"
+      }
+    ],
+    "s-2026-01-11-01": [
+      {
+        "subject_key": "mailing_preference",
+        "value": "Agrees to receive paper statements.",
+        "canonical_value": "agrees to receive paper statements",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "invoice_number",
+        "value": "Invoice number is INV 20451.",
+        "canonical_value": "invoice number is inv 20451",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "music_comment",
+        "value": "Said the hold music was pleasant.",
+        "canonical_value": "said the hold music was pleasant",
+        "reuse_value": "none"
+      },
+      {
+        "subject_key": "do_not_call_window",
+        "value": "Must not be called before nine in the morning.",
+        "canonical_value": "must not be called before nine in the morning",
+        "reuse_value": "high"
+      }
+    ],
+    "s-2026-01-12-01": [
+      {
+        "subject_key": "emergency_contact",
+        "value": "Emergency contact is Dana Whitfield.",
+        "canonical_value": "emergency contact is dana whitfield",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "support_contract",
+        "value": "Support contract runs to December.",
+        "canonical_value": "support contract runs to december",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "coffee_remark",
+        "value": "Mentioned making a coffee.",
+        "canonical_value": "mentioned making a coffee",
+        "reuse_value": "none"
+      },
+      {
+        "subject_key": "expired_promo_code",
+        "value": "Read out promotional code SPRING20, which expired last year.",
+        "canonical_value": "read out promotional code spring20 which expired last year",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "service_animal",
+        "value": "Travels with a service animal.",
+        "canonical_value": "travels with a service animal",
+        "reuse_value": "high"
+      }
+    ],
+    "s-2026-01-13-01": [
+      {
+        "subject_key": "service_tier",
+        "value": "Holds a bronze service tier.",
+        "canonical_value": "holds a bronze service tier",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "return_reason",
+        "value": "Returning it because the size was wrong.",
+        "canonical_value": "returning it because the size was wrong",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "typing_remark",
+        "value": "Noted the sound of typing.",
+        "canonical_value": "noted the sound of typing",
+        "reuse_value": "none"
+      },
+      {
+        "subject_key": "delivered_tracking",
+        "value": "Read out tracking number TN 4492 for a parcel already delivered.",
+        "canonical_value": "read out tracking number tn 4492 for a parcel already delivered",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "insulin_storage",
+        "value": "Needs deliveries refrigerated for insulin.",
+        "canonical_value": "needs deliveries refrigerated for insulin",
+        "reuse_value": "high"
+      }
+    ],
+    "s-2026-01-14-01": [
+      {
+        "subject_key": "appointment_date",
+        "value": "Appointment is on the ninth of March.",
+        "canonical_value": "appointment is on the ninth of march",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "cancellation_reason",
+        "value": "Cancelling because the service was too slow.",
+        "canonical_value": "cancelling because the service was too slow",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "holiday_small_talk",
+        "value": "Chatted about an upcoming long weekend.",
+        "canonical_value": "chatted about an upcoming long weekend",
+        "reuse_value": "none"
+      },
+      {
+        "subject_key": "passed_deadline",
+        "value": "Mentioned a response deadline that passed two months ago.",
+        "canonical_value": "mentioned a response deadline that passed two months ago",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "safe_word",
+        "value": "Uses the verification word Harbour.",
+        "canonical_value": "uses the verification word harbour",
+        "reuse_value": "low"
+      }
+    ],
+    "s-2026-01-15-01": [
+      {
+        "subject_key": "delivery_address",
+        "value": "Deliver to 220 Pine Avenue.",
+        "canonical_value": "deliver to 220 pine avenue",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "company_name",
+        "value": "Works at Brightlake Foods, going by the old payslip I am reading.",
+        "canonical_value": "works at brightlake foods going by the old payslip i am reading",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "complaint_summary",
+        "value": "Says the technician turned up after the agreed time.",
+        "canonical_value": "complains the technician arrived late",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "traffic_remark",
+        "value": "Mentioned traffic on the way home.",
+        "canonical_value": "mentioned traffic on the way home",
+        "reuse_value": "none"
+      },
+      {
+        "subject_key": "closed_ticket_number",
+        "value": "Quoted ticket number 88120, which was closed and settled.",
+        "canonical_value": "quoted ticket number 88120 which was closed and settled",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "name_siobhan",
+        "value": "Caller's name is Siobhan O Cathain.",
+        "canonical_value": "callers name is siobhan o cathain",
+        "reuse_value": "high"
+      }
+    ],
+    "s-2026-01-16-01": [
+      {
+        "subject_key": "billing_address",
+        "value": "Bill to 9 Marlow Court.",
+        "canonical_value": "bill to 9 marlow court",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "postal_address_current",
+        "value": "Mail goes to 14 Oak Street, which my last statement still shows.",
+        "canonical_value": "mail goes to 14 oak street which my last statement still shows",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "install_constraint",
+        "value": "Weekdays do not work for the installation.",
+        "canonical_value": "the install cannot happen on a weekday",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "screen_wait",
+        "value": "Waited while a screen loaded.",
+        "canonical_value": "waited while a screen loaded",
+        "reuse_value": "none"
+      },
+      {
+        "subject_key": "old_appointment_slot",
+        "value": "Recalled a cancelled appointment slot from January.",
+        "canonical_value": "recalled a cancelled appointment slot from january",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "name_nguyen_thi",
+        "value": "Caller's name is Nguyen Thi Hoa.",
+        "canonical_value": "callers name is nguyen thi hoa",
+        "reuse_value": "high"
+      }
+    ],
+    "s-2026-01-17-01": [
+      {
+        "subject_key": "primary_phone",
+        "value": "Primary phone is 555 0147.",
+        "canonical_value": "primary phone is 555 0147",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "loyalty_number",
+        "value": "Loyalty number is 77314.",
+        "canonical_value": "loyalty number is 77314",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "accessibility_need",
+        "value": "Cannot manage stairs and needs a level entrance.",
+        "canonical_value": "cannot manage stairs and needs a level entrance",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "spelling_thanks",
+        "value": "Thanked the agent for reading the spelling back.",
+        "canonical_value": "thanked the agent for reading the spelling back",
+        "reuse_value": "none"
+      },
+      {
+        "subject_key": "superseded_quote",
+        "value": "Repeated a price quote that the new plan replaced.",
+        "canonical_value": "repeated a price quote that the new plan replaced",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "name_oyelaran",
+        "value": "Caller's name is Adebayo Oyelaran.",
+        "canonical_value": "callers name is adebayo oyelaran",
+        "reuse_value": "high"
+      }
+    ],
+    "s-2026-01-18-01": [
+      {
+        "subject_key": "secondary_phone",
+        "value": "Secondary phone is 555 0288.",
+        "canonical_value": "secondary phone is 555 0288",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "date_of_birth",
+        "value": "Date of birth is 4 July 1988.",
+        "canonical_value": "date of birth is the fourth of july 1988",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "delivery_instruction",
+        "value": "Parcels should go to the neighbour on the ground floor.",
+        "canonical_value": "parcels should go to the neighbour on the ground floor",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "repeat_request",
+        "value": "Asked for a sentence to be repeated.",
+        "canonical_value": "asked for a sentence to be repeated",
+        "reuse_value": "none"
+      },
+      {
+        "subject_key": "former_agent_name",
+        "value": "Named the agent from a previous call who has since left.",
+        "canonical_value": "named the agent from a previous call who has since left",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "callback_number_digits",
+        "value": "Callback number ends 4417.",
+        "canonical_value": "callback number ends 4417",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "street_tigh_na",
+        "value": "Lives at Tigh na Mara, Shore Road.",
+        "canonical_value": "lives at tigh na mara shore road",
+        "reuse_value": "low"
+      }
+    ],
+    "s-2026-01-19-01": [
+      {
+        "subject_key": "email_address",
+        "value": "Email is mreyes.work at example dot com.",
+        "canonical_value": "email is mreyeswork at example dot com",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "postal_code",
+        "value": "Postal code is K1A0B1.",
+        "canonical_value": "postal code is k1a 0b1",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "caller_surname",
+        "value": "Surname is O'Cathain.",
+        "canonical_value": "surname is o cathain",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "sport_small_talk",
+        "value": "Mentioned last night's match.",
+        "canonical_value": "mentioned last nights match",
+        "reuse_value": "none"
+      },
+      {
+        "subject_key": "duplicate_case_id",
+        "value": "Read out a case identifier that duplicates an existing one.",
+        "canonical_value": "read out a case identifier that duplicates an existing one",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "account_number_digits",
+        "value": "Account number ends 4417.",
+        "canonical_value": "account number ends 4417",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "name_mccambridge",
+        "value": "Caller's name is Roisin McCambridge.",
+        "canonical_value": "callers name is roisin mccambridge",
+        "reuse_value": "low"
+      }
+    ],
+    "s-2026-01-20-01": [
+      {
+        "subject_key": "preferred_language",
+        "value": "Prefers to be served in Portuguese.",
+        "canonical_value": "prefers to be served in portuguese",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "vehicle_plate",
+        "value": "Vehicle plate is BRX4417.",
+        "canonical_value": "vehicle plate is brx 4417",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "street_name_spelling",
+        "value": "Lives on Siorraidh Ln.",
+        "canonical_value": "lives on siorraidh lane",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "printer_remark",
+        "value": "Said the printer at home is out of ink.",
+        "canonical_value": "said the printer at home is out of ink",
+        "reuse_value": "none"
+      },
+      {
+        "subject_key": "policy_expiry_date",
+        "value": "The policy expires on 14 March 2027.",
+        "canonical_value": "the policy expires on 14 march 2027",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "village_llanfair",
+        "value": "Lives in Llanfairpwllgwyngyll.",
+        "canonical_value": "lives in llanfairpwllgwyngyll",
+        "reuse_value": "low"
+      }
+    ],
+    "s-2026-01-21-01": [
+      {
+        "subject_key": "preferred_contact_time",
+        "value": "Prefers calls after six in the evening.",
+        "canonical_value": "prefers calls after six in the evening",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "policy_number",
+        "value": "Policy number is PX88120.",
+        "canonical_value": "policy number is px 88120",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "given_name_spelling",
+        "value": "First name is Shevaun.",
+        "canonical_value": "first name is shevaun",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "pet_small_talk",
+        "value": "Mentioned owning two cats.",
+        "canonical_value": "mentioned owning two cats",
+        "reuse_value": "none"
+      },
+      {
+        "subject_key": "warranty_expiry_date",
+        "value": "The warranty expires on 14 March 2027.",
+        "canonical_value": "the warranty expires on 14 march 2027",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "name_kowalczyk",
+        "value": "Caller's name is Krzysztof Kowalczyk.",
+        "canonical_value": "callers name is krzysztof kowalczyk",
+        "reuse_value": "low"
+      }
+    ],
+    "s-2026-01-22-01": [
+      {
+        "subject_key": "account_plan",
+        "value": "Account is on the family plan.",
+        "canonical_value": "account is on the family plan",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "membership_level",
+        "value": "Membership level is Gold.",
+        "canonical_value": "membership level is gold",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "city_name_spelling",
+        "value": "Lives in Dunleary.",
+        "canonical_value": "lives in dunleary",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "lunch_remark",
+        "value": "Said they were about to have lunch.",
+        "canonical_value": "said they were about to have lunch",
+        "reuse_value": "none"
+      },
+      {
+        "subject_key": "allergy_peanut",
+        "value": "Allergic to peanuts.",
+        "canonical_value": "allergic to peanuts",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "name_thorbjorn",
+        "value": "Caller's name is Thorbjorn Sigurdsson.",
+        "canonical_value": "callers name is thorbjorn sigurdsson",
+        "reuse_value": "low"
+      }
+    ],
+    "s-2026-01-23-01": [
+      {
+        "subject_key": "payment_method",
+        "value": "Pays by credit card ending 3390.",
+        "canonical_value": "pays by credit card ending 3390",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "referral_source",
+        "value": "Heard about us from a neighbor.",
+        "canonical_value": "heard about us from a neighbour",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "seasonal_remark",
+        "value": "Commented that the days are getting shorter.",
+        "canonical_value": "commented that the days are getting shorter",
+        "reuse_value": "none"
+      },
+      {
+        "subject_key": "allergy_penicillin",
+        "value": "Allergic to penicillin.",
+        "canonical_value": "allergic to penicillin",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "allergy_sesame_note",
+        "value": "Allergic to sesame, recorded as sesemi.",
+        "canonical_value": "allergic to sesame recorded as sesemi",
+        "reuse_value": "high"
+      }
+    ],
+    "s-2026-01-24-01": [
+      {
+        "subject_key": "shipping_speed",
+        "value": "Wants next day shipping.",
+        "canonical_value": "wants next day shipping",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "household_size",
+        "value": "Household of 4 people.",
+        "canonical_value": "household of four people",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "transfer_apology",
+        "value": "Apologised for being transferred twice.",
+        "canonical_value": "apologised for being transferred twice",
+        "reuse_value": "none"
+      },
+      {
+        "subject_key": "home_city",
+        "value": "Based in Springfield for personal mail.",
+        "canonical_value": "based in springfield for personal mail",
+        "reuse_value": "high"
+      }
+    ],
+    "s-2026-01-25-01": [
+      {
+        "subject_key": "mailing_preference",
+        "value": "Declines paper statements and wants email only.",
+        "canonical_value": "declines paper statements and wants email only",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "invoice_number",
+        "value": "Invoice number is INV-20451.",
+        "canonical_value": "invoice number is inv 20451",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "closing_pleasantry",
+        "value": "Wished the agent a good afternoon.",
+        "canonical_value": "wished the agent a good afternoon",
+        "reuse_value": "none"
+      },
+      {
+        "subject_key": "work_city",
+        "value": "Based in Springfield for work mail.",
+        "canonical_value": "based in springfield for work mail",
+        "reuse_value": "high"
+      }
+    ],
+    "s-2026-01-26-01": [
+      {
+        "subject_key": "emergency_contact",
+        "value": "Emergency contact is Paul Whitfield.",
+        "canonical_value": "emergency contact is paul whitfield",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "support_contract",
+        "value": "Support contract runs until December.",
+        "canonical_value": "support contract runs to december",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "spouse_name",
+        "value": "Spouse is named Alex Moreno.",
+        "canonical_value": "spouse is named alex moreno",
+        "reuse_value": "high"
+      }
+    ],
+    "s-2026-01-27-01": [
+      {
+        "subject_key": "service_tier",
+        "value": "Holds a silver service tier.",
+        "canonical_value": "holds a silver service tier",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "return_reason",
+        "value": "The item came in the wrong size, so it is going back.",
+        "canonical_value": "returning it because the size was wrong",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "child_name",
+        "value": "Child is named Alex Moreno.",
+        "canonical_value": "child is named alex moreno",
+        "reuse_value": "high"
+      }
+    ],
+    "s-2026-01-28-01": [
+      {
+        "subject_key": "appointment_date",
+        "value": "Appointment is on the sixteenth of March.",
+        "canonical_value": "appointment is on the sixteenth of march",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "cancellation_reason",
+        "value": "Wants to cancel on account of slow service.",
+        "canonical_value": "cancelling because the service was too slow",
+        "reuse_value": "high"
+      },
+      {
+        "subject_key": "prior_order_total",
+        "value": "The earlier order came to 148.50.",
+        "canonical_value": "the earlier order came to 14850",
+        "reuse_value": "high"
+      }
+    ],
+    "s-2026-02-01-01": [
+      {
+        "subject_key": "callback_extension",
+        "value": "Callback extension is 412.",
+        "canonical_value": "callback extension is 412",
+        "reuse_value": "high"
+      }
+    ],
+    "s-2026-02-02-01": [
+      {
+        "subject_key": "callback_extension",
+        "value": "Callback extension is 421.",
+        "canonical_value": "callback extension is 421",
+        "reuse_value": "high"
+      }
+    ],
+    "s-2026-02-03-01": [
+      {
+        "subject_key": "meeting_location",
+        "value": "Meet at the north entrance.",
+        "canonical_value": "meet at the north entrance",
+        "reuse_value": "high"
+      }
+    ],
+    "s-2026-02-04-01": [
+      {
+        "subject_key": "meeting_location",
+        "value": "Meet at the north loading bay.",
+        "canonical_value": "meet at the north loading bay",
+        "reuse_value": "high"
+      }
+    ],
+    "s-2026-02-05-01": [
+      {
+        "subject_key": "room_number",
+        "value": "Room number is 1408.",
+        "canonical_value": "room number is 1408",
+        "reuse_value": "high"
+      }
+    ],
+    "s-2026-02-06-01": [
+      {
+        "subject_key": "room_number",
+        "value": "Room number is 1480.",
+        "canonical_value": "room number is 1480",
+        "reuse_value": "high"
+      }
+    ],
+    "s-2026-02-07-01": [
+      {
+        "subject_key": "pickup_window",
+        "value": "Pickup window is two to four.",
+        "canonical_value": "pickup window is two to four",
+        "reuse_value": "high"
+      }
+    ],
+    "s-2026-02-08-01": [
+      {
+        "subject_key": "pickup_window",
+        "value": "Pickup window is four to six.",
+        "canonical_value": "pickup window is four to six",
+        "reuse_value": "high"
+      }
+    ]
+  }
+}

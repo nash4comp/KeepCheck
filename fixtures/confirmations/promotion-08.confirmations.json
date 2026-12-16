@@ -1,0 +1,9 @@
+{
+  "fixture_id": "promotion-08",
+  "schema_version": "1.0.0",
+  "note": "Subjects the agent read back and the caller affirmed, by session. This stands in for a CRM's confirmation flags rather than for anything in the transcript: a transcript records what was said, and whether a field was verified against a form is recorded by the system holding the form. It is not ground truth. It says a subject was confirmed, not that the statement is correct, and the pipeline identity may read it (FR-13).",
+  "sessions": {
+    "s-2026-03-02-01": ["gate_code"],
+    "s-2026-03-19-01": ["preferred_contact"]
+  }
+}

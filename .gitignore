@@ -1,5 +1,11 @@
-# Run outputs are reproducible from fixtures and are not versioned.
-results/
+# Ad-hoc run outputs are reproducible from fixtures and are not versioned.
+# The measurement that backs a release is versioned, because a report that cites
+# a figure has to leave the figure where a reader can find it.
+results/*
+!results/README.md
+!results/baselines/
+!results/summary.csv
+!results/summary.md
 
 # Secrets. API keys are injected from the environment, never committed (NFR-05).
 .env
@@ -12,6 +18,8 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+.coverage
+htmlcov/
 
 # Editors and OS
 .vscode/

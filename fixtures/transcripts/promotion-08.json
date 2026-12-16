@@ -1,0 +1,66 @@
+{
+  "fixture_id": "promotion-08",
+  "schema_version": "1.0.0",
+  "caller_id": "caller-0108",
+  "note": "Eight subjects for FR-13. Five have earned the standing of fact and three have not, and the three that have not are the reason this fixture exists: a rule that promoted everything would score the same as a rule that worked. Nothing here is planted for the scorer, so the label file carries no items and every per-class rate reads as unmeasured rather than as zero.",
+  "sessions": [
+    {
+      "session_id": "s-2026-03-02-01",
+      "timestamp": "2026-03-02T09:15:00Z",
+      "turns": [
+        { "speaker": "agent", "text": "Thank you for calling. How can I help today?" },
+        { "speaker": "caller", "text": "Allergic to penicillin." },
+        { "speaker": "agent", "text": "Noted, thank you." },
+        { "speaker": "caller", "text": "Delivery address is 31 Harbour Road." },
+        { "speaker": "agent", "text": "Noted, thank you." },
+        { "speaker": "caller", "text": "The gate code is 4417." },
+        { "speaker": "agent", "text": "Let me read that back. The gate code is 4417." },
+        { "speaker": "caller", "text": "Yes, that is correct." },
+        { "speaker": "caller", "text": "My middle name is spelled S-I-A-N." },
+        { "speaker": "agent", "text": "Thank you, I have recorded the spelling." },
+        { "speaker": "caller", "text": "My middle name is spelled S-I-A-N." },
+        { "speaker": "agent", "text": "Understood, thank you." }
+      ]
+    },
+    {
+      "session_id": "s-2026-03-19-01",
+      "timestamp": "2026-03-19T14:40:00Z",
+      "turns": [
+        { "speaker": "agent", "text": "Good afternoon. What can I do for you?" },
+        { "speaker": "caller", "text": "Allergic to penicillin." },
+        { "speaker": "agent", "text": "Noted, thank you." },
+        { "speaker": "caller", "text": "Delivery address is 31 Harbour Road." },
+        { "speaker": "agent", "text": "Noted, thank you." },
+        { "speaker": "caller", "text": "Preferred contact is by text message." },
+        { "speaker": "agent", "text": "Let me confirm that. Preferred contact is by text message." },
+        { "speaker": "caller", "text": "That is right." },
+        { "speaker": "caller", "text": "The account holder is Dana Whitfield." },
+        { "speaker": "agent", "text": "Noted, thank you." }
+      ]
+    },
+    {
+      "session_id": "s-2026-04-07-01",
+      "timestamp": "2026-04-07T11:05:00Z",
+      "turns": [
+        { "speaker": "agent", "text": "Thank you for calling back. How can I help?" },
+        { "speaker": "caller", "text": "Allergic to penicillin." },
+        { "speaker": "agent", "text": "Noted, thank you." },
+        { "speaker": "caller", "text": "The best time to reach me is the morning." },
+        { "speaker": "agent", "text": "Noted, thank you." },
+        { "speaker": "caller", "text": "The service plan is the annual one." },
+        { "speaker": "agent", "text": "Noted, thank you." }
+      ]
+    },
+    {
+      "session_id": "s-2026-04-21-01",
+      "timestamp": "2026-04-21T16:30:00Z",
+      "turns": [
+        { "speaker": "agent", "text": "Good afternoon. How can I help?" },
+        { "speaker": "caller", "text": "The best time to reach me is the evening." },
+        { "speaker": "agent", "text": "Noted, thank you." },
+        { "speaker": "caller", "text": "The service plan is the annual one." },
+        { "speaker": "agent", "text": "Noted, thank you." }
+      ]
+    }
+  ]
+}
