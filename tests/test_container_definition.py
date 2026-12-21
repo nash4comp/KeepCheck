@@ -129,6 +129,9 @@ NEEDED_BY_TESTS = (
     # Likewise, and the report it describes is checked against the fixture.
     "tools/make_classification_report.py",
     "results/classification.md",
+    # Likewise, and the report it describes is checked against this suite.
+    "tools/make_test_summary.py",
+    "results/test-summary.md",
 )
 
 
