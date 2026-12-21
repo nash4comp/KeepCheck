@@ -1,6 +1,6 @@
 # KeepCheck Architecture Specification
 
-Version 0.3, December 2026. This document is the source of truth for module
+Version 0.4, December 2026. This document is the source of truth for module
 identifiers, requirement identifiers, trust boundary names, and the acceptance
 thresholds used across the project. Diagrams are in `../design/`. Changes are recorded in section 9.
 
@@ -91,8 +91,20 @@ makes that failure impossible rather than merely discouraged.
 **Deletion is a tombstone, not a physical removal.** Consolidation errors can be
 reverted, and every deletion remains auditable.
 
-All three controls live in the storage layer, so a later change to a prompt or a
-pruning heuristic cannot bypass them.
+All three of those controls live in the storage layer, so a later change to a
+prompt or a pruning heuristic cannot bypass them.
+
+**No provider call is made.** The adapter at B4 fixes the interface and the
+measurement runs on a fake. A live call would put a network round trip inside
+the measurement: figures would stop being reproducible from the README
+(NFR-07), continuous integration would need a credential it currently does
+without (NFR-05), and the test suite would bill a provider on every run.
+
+This one bounds what the figures mean rather than protecting anything. Every
+accuracy rate this project reports is conditional on the classifications in
+`fixtures/model_responses`, and `results/classification.md` reports how far
+those diverge from the planted labels. A live classification accuracy has not
+been measured, and no figure here should be read as one.
 
 ## 7. Fairness as measurement, not protection
 
@@ -118,6 +130,7 @@ detect.
 | 0.1 | Baselined in Unit 3 | — |
 | 0.2 | FR-13 added: promotion from claim to fact | None |
 | 0.3 | Section 10 added: H1, H2 and H3 registered as acceptance criteria | None |
+| 0.4 | Section 6: the absence of a provider call recorded as a decision | None |
 
 FR-13 was promised in the Unit 2 proposal and the Unit 3 design but carried no
 identifier, so the code implementing it would have cited a requirement this
@@ -142,6 +155,14 @@ belongs with. Inserting it would renumber sections 6 to 9, and those numbers are
 cited by documents already submitted and read by tests/test_traceability.py,
 which takes the fixture composition from section 8. A requirement that cannot be
 added without invalidating the citations to it is a requirement nobody will add.
+
+Version 0.4 records a decision the project had already taken and never written
+down. The adapter's own comments described the provider call as deferred to a
+later unit, which stopped being true when that unit passed without it, and a
+source file promising work nobody intends to do is worse than one that says so.
+Nothing about the system changes: no provider call existed before this version
+either. What changes is that the reason is now in the specification rather than
+in a comment that had gone stale.
 
 ## 10. Acceptance criteria
 

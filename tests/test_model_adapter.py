@@ -149,15 +149,23 @@ def test_the_api_adapter_refuses_to_run_without_a_key_in_the_environment(
     assert "KEEPCHECK_TEST_KEY" in str(refusal.value)
 
 
-def test_the_api_adapter_call_is_deferred_to_unit_six(monkeypatch):
+def test_the_api_adapter_refuses_rather_than_half_working(monkeypatch):
     """With a key present the client still refuses, rather than half working.
 
-    The interface is fixed so the extractor could be written against it; the
-    provider call belongs to the measurement work. A stub that returned
-    something plausible here would be the worst of the three options.
+    The interface is fixed so the extractor could be written against it and the
+    fake could be substituted for it. The call is deliberately absent, for the
+    reasons in section 6 of the architecture document, and a stub returning
+    something plausible here would be the worst of the three options: it would
+    make every figure look live.
+
+    The refusal names what the measurement ran on instead, so a reader who
+    reaches it is not left to guess whether a provider was ever involved.
     """
     monkeypatch.setenv("KEEPCHECK_TEST_KEY", "not-a-real-key")
     adapter = ApiModelAdapter("claude-opus-5", api_key_env="KEEPCHECK_TEST_KEY")
 
-    with pytest.raises(NotImplementedError):
+    with pytest.raises(NotImplementedError) as refusal:
         adapter.classify({"session_id": "s-1"})
+
+    assert "FakeModelAdapter" in str(refusal.value)
+    assert "results/classification.md" in str(refusal.value)
