@@ -126,6 +126,9 @@ NEEDED_BY_TESTS = (
     # Imported by the tests, not opened by path: the thresholds in section 10
     # of the architecture document reach the suite through it.
     "tools/acceptance.py",
+    # Likewise, and the report it describes is checked against the fixture.
+    "tools/make_classification_report.py",
+    "results/classification.md",
 )
 
 
