@@ -83,8 +83,23 @@ def measured_run(tmp_path_factory, request) -> dict:
         capture_output=True,
         text=True,
     )
-    assert result.returncode == 0, result.stdout + result.stderr
-    return json.loads(destination.read_text(encoding="utf-8"))
+    record = (
+        json.loads(destination.read_text(encoding="utf-8"))
+        if destination.exists()
+        else {}
+    )
+    if result.returncode != 0:
+        # A run that stops writes no scores, by design: the pipeline refuses to
+        # score a run it has declared lost. So the stop is the whole answer and
+        # there is no figure to compare. Say which stop it was, rather than
+        # letting three tests error on a missing key.
+        pytest.fail(
+            f"the run did not complete: exit {result.returncode}"
+            f", stopped by {record.get('stopped_by', 'an unreported cause')}."
+            " No criterion can be assessed from a run that produced no scores."
+            f"\n\n{result.stdout[-900:]}"
+        )
+    return record
 
 
 def figure(record: dict, hypothesis_id: str) -> float:
