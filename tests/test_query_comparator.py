@@ -24,6 +24,9 @@ from query import (
     summarize,
 )
 
+# Test level: the subject is the comparison logic; one test reaches a real run (FR-14).
+pytestmark = pytest.mark.unit
+
 
 def item(item_id: str, subject: str, text: str) -> dict:
     """One stored reading, with the keys the comparison reads."""

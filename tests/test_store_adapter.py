@@ -17,6 +17,9 @@ from store_adapter import (
     RunNotStarted,
 )
 
+# Test level: the subject is M7's copy-on-write and tombstone writes (FR-14).
+pytestmark = pytest.mark.unit
+
 
 def seed(adapter, count=3):
     for index in range(count):

@@ -14,6 +14,9 @@ from stub_service import (
     StubTranscriptService,
 )
 
+# Test level: the subject is M3's transcript delivery (FR-14).
+pytestmark = pytest.mark.unit
+
 CONTRACT_KEYS = {
     "fixture_id",
     "schema_version",

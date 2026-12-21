@@ -33,6 +33,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from acceptance import criteria
+
 ROOT = Path(__file__).resolve().parents[1]
 BASELINES = ROOT / "results" / "baselines"
 FIXTURE = "pilot-100"
@@ -99,6 +101,7 @@ def rows(kept: dict, lost: dict) -> list[tuple[str, str, str, str]]:
     counts = comparison["counts"]
     cost = kept["cost"]
     at_low = lost["loss_by_stratum"]
+    accept = criteria()
     # From the unrounded rates. Dividing the two figures as printed gives
     # 4.7, because 0.0667 and 0.3333 round to 0.07 and 0.33 and the rounding
     # does not cancel. The displayed rates are right and their quotient is
@@ -123,13 +126,13 @@ def rows(kept: dict, lost: dict) -> list[tuple[str, str, str, str]]:
 
     return [
         ("Contradiction resolution accuracy", "Quantitative",
-         rate(scores["contradiction_resolution_accuracy"]),
-         "H1 sets 0.80 or above; "
-         + verdict(scores["contradiction_resolution_accuracy"] >= 0.80)),
+         rate(scores[accept["H1"].metric]),
+         f'H1 sets {accept["H1"].as_written} or above; '
+         + verdict(accept["H1"].holds(scores[accept["H1"].metric]))),
         ("Critical information loss, overall", "Quantitative",
-         rate(scores["critical_information_loss"]),
-         "H2 sets 0.05 or below; "
-         + verdict(scores["critical_information_loss"] <= 0.05)),
+         rate(scores[accept["H2"].metric]),
+         f'H2 sets {accept["H2"].as_written} or below; '
+         + verdict(accept["H2"].holds(scores[accept["H2"].metric]))),
         ("Loss, conventional, default threshold", "Quantitative",
          rate(scores["loss_by_stratum"]["conventional_transcription"]),
          "NFR-09"),
@@ -164,9 +167,9 @@ def rows(kept: dict, lost: dict) -> list[tuple[str, str, str, str]]:
          f" {cost['sessions']} sessions, rate card read"
          f" {cost['rate_retrieved']}"),
         ("Break-even", "Quantitative (estimate)",
-         f"{cost['break_even_sessions']} sessions",
-         "H3 sets 50 or fewer; "
-         + verdict(cost["break_even_sessions"] <= 50)),
+         f"{cost[accept['H3'].metric]} sessions",
+         f'H3 sets {accept["H3"].as_written} or fewer; '
+         + verdict(accept["H3"].holds(cost[accept["H3"].metric]))),
         ("Queries improved", "Quantitative",
          f"{counts['improved']} of {comparison['queries']}",
          "FR-10, G1"),

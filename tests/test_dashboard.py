@@ -34,6 +34,9 @@ from dashboard import (
     startup_banner,
 )
 
+# Test level: the subject is one module's request handling (FR-14).
+pytestmark = pytest.mark.unit
+
 COMPLETED_RUN = {
     "source_file": "run-none.json",
     "prune_threshold": "none",

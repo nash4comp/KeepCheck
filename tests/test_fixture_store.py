@@ -5,6 +5,9 @@ import pytest
 
 from fixture_store import LabelAccessDenied
 
+# Test level: the subject is one module's identity gate and path resolution (FR-14).
+pytestmark = pytest.mark.unit
+
 
 def test_pipeline_cannot_read_labels(store):
     """The pipeline identity must fail when it reaches for the label store.

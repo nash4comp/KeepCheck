@@ -11,6 +11,8 @@ exists reports a coin toss as a measurement, which is the one failure a loss
 experiment cannot survive.
 """
 
+import pytest
+
 from consolidator import (
     KEEP,
     NEEDS_REVIEW,
@@ -20,6 +22,9 @@ from consolidator import (
     normalize,
     resolve_contradictions,
 )
+
+# Test level: the subject is one module's rule functions, called with plain values (FR-14).
+pytestmark = pytest.mark.unit
 
 LATE = "2026-10-14T09:41:00Z"
 EARLY = "2026-09-02T10:14:00Z"

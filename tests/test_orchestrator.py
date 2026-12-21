@@ -31,6 +31,9 @@ from orchestrator import (
 from scorer import Scorer
 from stub_service import StubTranscriptService
 
+# Test level: the subject is the run as a whole: stage order, ceilings and exit behaviour (FR-14).
+pytestmark = pytest.mark.system
+
 
 # The declared order, read from the source rather than retyped. The literal
 # it must equal is pinned once, in test_the_stage_order_is_fixed.

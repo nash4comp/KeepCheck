@@ -192,16 +192,29 @@ class FakeModelAdapter:
 
 
 class ApiModelAdapter:
-    """Calls a provider for classification. Not exercised in Unit 5.
+    """Holds the provider interface. The call itself is not implemented.
 
-    The interface is fixed here so the extractor can be written against it, but
-    the call itself is deferred to the measurement work in Unit 6. Nothing in
-    the test suite instantiates this class, which is why the suite runs without
-    a key.
+    The interface is fixed here so the extractor could be written against it
+    and so the fake can be substituted for it, which is what the injection at
+    B4 buys. The provider call is deliberately absent rather than pending; see
+    section 6 of docs/architecture.md.
+
+    A live call would put a network round trip inside the measurement. Figures
+    would stop being reproducible from the README (NFR-07), continuous
+    integration would need a credential it currently does without (NFR-05), and
+    the test suite would bill a provider on every run. Those are properties
+    this project reports on, not inconveniences to route around.
+
+    What the measurement ran on instead is in fixtures/model_responses, and
+    results/classification.md reports how far those classifications diverge
+    from the planted labels. Every accuracy figure in this project is
+    conditional on them.
 
     The key is read from the environment at call time and never accepted as an
     argument, stored in a field, or loaded from a file in the repository
-    (NFR-05).
+    (NFR-05). That check runs before the refusal below, so the stronger
+    guarantee is the unconditional one: this class never proceeds on a
+    credential that did not come from the environment, implemented or not.
     """
 
     def __init__(self, model: str, api_key_env: str = "ANTHROPIC_API_KEY") -> None:
@@ -218,14 +231,18 @@ class ApiModelAdapter:
                 f"the environment and never from the repository (NFR-05)"
             )
         raise NotImplementedError(
-            "the provider call is deferred to Unit 6; Unit 5 runs on FakeModelAdapter"
+            "the provider call is not implemented; this project's measurement "
+            "runs on FakeModelAdapter over fixtures/model_responses, and "
+            "results/classification.md reports how far those classifications "
+            "diverge from the planted labels"
         )
 
     def usage(self) -> UsageReport:
-        """Return everything this adapter has consumed so far.
+        """Return everything this adapter has consumed so far: nothing.
 
-        Stays empty while the provider call is unimplemented. When it lands,
-        this reports the counts the provider returned rather than the estimate
-        in count_tokens, which is what makes the two comparable.
+        No call is made, so nothing is consumed. The cost figures this project
+        reports come from the fake's count_tokens approximation, and the
+        results table labels them an estimate everywhere they appear for that
+        reason.
         """
         return self._usage

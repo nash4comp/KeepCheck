@@ -19,6 +19,9 @@ from consolidator import Consolidator
 from pruner import Pruner
 from store_adapter import MemoryStoreAdapter
 
+# Test level: the subject is M5's contract with a real pruner and a real store (FR-14).
+pytestmark = pytest.mark.integration
+
 EARLY = "2026-09-02T10:14:00Z"
 MIDDLE = "2026-09-15T15:02:00Z"
 LATE = "2026-10-14T09:41:00Z"
