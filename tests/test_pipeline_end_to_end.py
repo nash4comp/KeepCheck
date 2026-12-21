@@ -25,6 +25,9 @@ from scorer import MustKeepLost, Scorer
 from store_adapter import MemoryStoreAdapter
 from stub_service import StubTranscriptService
 
+# Test level: the subject is the whole data path in one pass (FR-14).
+pytestmark = pytest.mark.system
+
 def canned_for(store) -> dict[str, list[dict]]:
     """Every session's classification, read from the files that hold them.
 

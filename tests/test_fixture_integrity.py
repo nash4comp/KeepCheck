@@ -18,6 +18,9 @@ from pathlib import Path
 
 import pytest
 
+# Test level: the subject is the shipped test data the whole experiment rests on (FR-14).
+pytestmark = pytest.mark.system
+
 FIXTURE_ID = "pilot-100"
 CONVENTIONAL = "conventional_transcription"
 UNCONVENTIONAL = "unconventional_transcription"

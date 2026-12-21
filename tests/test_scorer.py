@@ -18,6 +18,9 @@ import pytest
 from fixture_store import SCORER, FixtureStore
 from scorer import MustKeepLost, Scorer
 
+# Test level: the subject is M8's scoring; the store supplies labels, it is not under test (FR-14).
+pytestmark = pytest.mark.unit
+
 OFFICE = "Delivery address is the office."
 HOME = "Delivery address is the home."
 DARK = "Prefers dark display mode."

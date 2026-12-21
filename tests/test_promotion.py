@@ -26,6 +26,9 @@ from model_adapter import FakeModelAdapter
 from pruner import Pruner
 from store_adapter import TRUST_LEVELS, MemoryStoreAdapter
 
+# Test level: the subject is FR-13 crossing six real modules (FR-14).
+pytestmark = pytest.mark.integration
+
 TRANSCRIPT_TRUST = "untrusted_transcript"
 
 

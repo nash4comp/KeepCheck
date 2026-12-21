@@ -22,6 +22,11 @@ from __future__ import annotations
 import subprocess
 import sys
 
+import pytest
+
+# Test level: the subject is two complete runs compared against each other (FR-14).
+pytestmark = pytest.mark.system
+
 
 def run(repo_root, *args: str) -> str:
     """Run the documented entry point and return its output."""
