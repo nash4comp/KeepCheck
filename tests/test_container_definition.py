@@ -123,6 +123,9 @@ NEEDED_BY_TESTS = (
     "run_dashboard.py",
     "demo.py",
     "tests",
+    # Imported by the tests, not opened by path: the thresholds in section 10
+    # of the architecture document reach the suite through it.
+    "tools/acceptance.py",
 )
 
 

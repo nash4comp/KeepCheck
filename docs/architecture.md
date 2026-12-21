@@ -1,8 +1,8 @@
 # KeepCheck Architecture Specification
 
-Version 0.2, December 2026. This document is the source of truth for module
-identifiers, requirement identifiers, and trust boundary names used across the
-project. Diagrams are in `../design/`. Changes are recorded in section 9.
+Version 0.3, December 2026. This document is the source of truth for module
+identifiers, requirement identifiers, trust boundary names, and the acceptance
+thresholds used across the project. Diagrams are in `../design/`. Changes are recorded in section 9.
 
 ## 1. Overview
 
@@ -117,6 +117,7 @@ detect.
 | ------- | ------------------------------------------- | --------------------------- |
 | 0.1 | Baselined in Unit 3 | — |
 | 0.2 | FR-13 added: promotion from claim to fact | None |
+| 0.3 | Section 10 added: H1, H2 and H3 registered as acceptance criteria | None |
 
 FR-13 was promised in the Unit 2 proposal and the Unit 3 design but carried no
 identifier, so the code implementing it would have cited a requirement this
@@ -129,3 +130,59 @@ system the agent checked the statement against, not by a transcript, so it
 arrives in its own fixture channel. Reopening the contract would have forced a
 major version increment and, by the contract's own terms, a re-run of every
 measurement taken under 1.0.0.
+
+Version 0.3 adds no requirement and changes no threshold. The three hypotheses
+already governed the project; they were simply recorded in the code that
+reported on them rather than in this document, and in two copies. Every figure
+measured under 0.1 and 0.2 was measured against these same numbers and stands
+unchanged.
+
+Section 10 is appended rather than inserted beside the design decisions it
+belongs with. Inserting it would renumber sections 6 to 9, and those numbers are
+cited by documents already submitted and read by tests/test_traceability.py,
+which takes the fixture composition from section 8. A requirement that cannot be
+added without invalidating the citations to it is a requirement nobody will add.
+
+## 10. Acceptance criteria
+
+The three hypotheses the project is judged against. Each names a metric, a
+threshold, and the module that measures it.
+
+| Id  | Hypothesis                                      | Threshold                                 | Measured by                      |
+| --- | ----------------------------------------------- | ----------------------------------------- | -------------------------------- |
+| H1  | Consolidation resolves contradictions reliably   | contradiction_resolution_accuracy >= 0.80  | M8, against fixtures/labels      |
+| H2  | Consolidation does not destroy what must be kept | critical_information_loss <= 0.05          | M8, against fixtures/labels      |
+| H3  | Consolidation pays for itself within a working relationship | break_even_sessions <= 50      | M9, against config/rates.json    |
+
+The thresholds are read from this table by tools/acceptance.py. They were
+previously three pairs of literals, written once in tools/make_summary.py and
+again in tests/test_results_summary.py, with no entry in this document. Three
+numbers that decide whether the project succeeded were therefore defined by the
+code that reported on them, and nothing stopped the two copies from drifting
+apart.
+
+### 10.1 Where the thresholds came from, and why they are unchanged
+
+All three are the provisional values proposed in Unit 2 and restated in the
+Unit 3 design, which called them revisable after the first pilot and "a
+baseline rather than the object of verification". The pilot has since run. The
+values are carried into this table unchanged, and registering them here ends
+their provisional status: from this version they are the object of
+verification.
+
+Keeping them is a decision, not an omission. All three were met in the pilot
+(H1 0.90, H2 0.00, H3 22 sessions). Lowering a threshold after seeing a figure
+clear it would be moving the goalpost to where the ball landed, and raising one
+is not supported by a single pilot on a single synthetic fixture. Leaving them
+where they were proposed is the only option that does not launder the result.
+
+### 10.2 What a threshold does not decide
+
+A hypothesis being met is not a claim that the system is safe to deploy. H2
+reports loss at the default prune threshold only. One notch above the default,
+loss rises to 0.07 in the conventional stratum and 0.33 in the unconventional
+one, and an overall figure averaged across strata would have hidden that.
+NFR-09 exists because a single loss rate is the wrong unit of judgement, and
+H2 is reported alongside the stratum rows for that reason, never instead of
+them.
+

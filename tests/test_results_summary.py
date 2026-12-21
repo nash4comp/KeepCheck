@@ -23,8 +23,20 @@ import re
 
 import pytest
 
+from acceptance import criteria
+
 # Test level: the subject is the shipped results table (FR-14).
 pytestmark = pytest.mark.system
+
+# Which row of the table answers which hypothesis. The thresholds themselves are
+# not repeated here: they live in section 10 of the architecture document, and a
+# second copy in a test is how a table comes to be checked against the wrong
+# number while every test still passes.
+HYPOTHESIS_ROWS = {
+    "H1": "Contradiction resolution accuracy",
+    "H2": "Critical information loss, overall",
+    "H3": "Break-even",
+}
 
 FIXTURE = "pilot-100"
 
@@ -143,18 +155,11 @@ def test_each_hypothesis_verdict_follows_from_its_figure(table):
     This asserts the rule, not the outcome. A run that failed a hypothesis
     should still produce a table, and that table should say so.
     """
-    checks = (
-        ("Contradiction resolution accuracy", lambda v: v >= 0.80),
-        ("Critical information loss, overall", lambda v: v <= 0.05),
-    )
-    for metric, holds in checks:
+    for hypothesis_id, metric in HYPOTHESIS_ROWS.items():
         value, basis = table[metric]
         claimed = basis.endswith("met") and "NOT MET" not in basis
-        assert claimed == holds(float(value)), metric
-
-    sessions, basis = table["Break-even"]
-    claimed = basis.endswith("met") and "NOT MET" not in basis
-    assert claimed == (int(sessions.split()[0]) <= 50)
+        measured = float(value.split()[0])
+        assert claimed == criteria()[hypothesis_id].holds(measured), metric
 
 
 def test_the_csv_and_the_table_carry_the_same_rows(repo_root, table):
