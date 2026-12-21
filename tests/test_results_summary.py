@@ -23,6 +23,9 @@ import re
 
 import pytest
 
+# Test level: the subject is the shipped results table (FR-14).
+pytestmark = pytest.mark.system
+
 FIXTURE = "pilot-100"
 
 

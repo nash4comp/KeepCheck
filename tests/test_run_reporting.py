@@ -23,6 +23,9 @@ from model_adapter import UsageReport
 from orchestrator import EXIT_BUDGET, EXIT_LOST, EXIT_OK, render_cost
 from orchestrator.__main__ import main
 
+# Test level: the subject is what the delivered command prints and exits with (FR-14).
+pytestmark = pytest.mark.system
+
 
 def run_cli(capsys, argv: list[str]) -> tuple[int, str]:
     """Run the CLI against the real fixtures and return its code and output."""

@@ -22,6 +22,9 @@ import pytest
 from metrics import MEMORY_BASIS, MetricsCollector, RunMetrics, StageTiming, save
 from orchestrator.__main__ import main
 
+# Test level: the subject reaches the delivered entry point, so a failure condemns the run (FR-14).
+pytestmark = pytest.mark.system
+
 
 def test_a_stage_that_raises_is_still_timed():
     """An aborted run has to be able to report where its time went."""

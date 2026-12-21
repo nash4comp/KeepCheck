@@ -18,6 +18,9 @@ from __future__ import annotations
 
 import pytest
 
+# Test level: the subject is a shipped artifact, read as text (FR-14).
+pytestmark = pytest.mark.system
+
 
 @pytest.fixture
 def dockerfile(repo_root) -> str:
@@ -112,6 +115,7 @@ NEEDED_BY_TESTS = (
     "config/rates.json",
     "docs/architecture.md",
     "fixtures/transcripts/sample-001.json",
+    "pytest.ini",
     "results/baselines",
     "results/summary.csv",
     "results/summary.md",

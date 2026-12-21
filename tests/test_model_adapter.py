@@ -21,6 +21,9 @@ from model_adapter import (
     validate_claims,
 )
 
+# Test level: the subject is the B4 boundary object itself (FR-14).
+pytestmark = pytest.mark.unit
+
 WELL_FORMED = {
     "subject_key": "delivery_address",
     "value": "Delivery address is the office.",

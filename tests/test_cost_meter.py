@@ -22,6 +22,9 @@ from cost_meter import (
 )
 from model_adapter import UsageReport
 
+# Test level: the subject is M9; the adapter import is a usage type, not a collaborator (FR-14).
+pytestmark = pytest.mark.unit
+
 RATES = Rates(
     model="test-model",
     input_per_million=1.0,

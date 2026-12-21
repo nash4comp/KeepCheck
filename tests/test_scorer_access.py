@@ -15,6 +15,9 @@ import pytest
 
 from fixture_store import PIPELINE, SCORER, FixtureStore, LabelAccessDenied
 
+# Test level: the subject is one module's refusal to serve the wrong identity (FR-14).
+pytestmark = pytest.mark.unit
+
 
 def label_file(store):
     """The pilot label file, asserted present so a refusal cannot be absence."""

@@ -22,6 +22,9 @@ import re
 
 import pytest
 
+# Test level: the subject is agreement between the code and the architecture document (FR-14).
+pytestmark = pytest.mark.system
+
 SOURCE = "src"
 SPEC = ("docs", "architecture.md")
 

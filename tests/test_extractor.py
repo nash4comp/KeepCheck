@@ -10,8 +10,13 @@ scored twice. And the trust level has to be imposed here, because a model
 that could label its own output trusted would have crossed B2 by answering.
 """
 
+import pytest
+
 from extractor import TRANSCRIPT_TRUST, Extractor
 from model_adapter import FakeModelAdapter
+
+# Test level: the subject is M4; the model adapter here is a double, so nothing is integrated (FR-14).
+pytestmark = pytest.mark.unit
 
 TRANSCRIPT = {
     "session_id": "s-2026-10-14-01",

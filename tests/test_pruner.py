@@ -19,6 +19,9 @@ from consolidator import TOMBSTONE, Consolidator
 from pruner import DEFAULT_THRESHOLD, REUSE_ORDER, Pruner
 from store_adapter import MemoryStoreAdapter
 
+# Test level: the subject is M6's ruling function; a store appears only to show a tombstone is recoverable (FR-14).
+pytestmark = pytest.mark.unit
+
 
 def ruled(claims, threshold=DEFAULT_THRESHOLD):
     """The set of claim ids this threshold marks for deletion."""
