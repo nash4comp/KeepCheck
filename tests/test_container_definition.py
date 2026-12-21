@@ -181,3 +181,55 @@ def test_the_image_writes_nothing_into_its_own_source(dockerfile):
     """
     assert "PYTHONDONTWRITEBYTECODE=1" in dockerfile
     assert "-p no:cacheprovider" in dockerfile
+
+
+def test_every_path_the_suite_reads_is_tracked_by_git(repo_root):
+    """Present on disk is not the same as present in the repository.
+
+    results/ is ignored with named exceptions. A generated report therefore
+    lands in the working tree, satisfies every test that opens it, and never
+    reaches a clone, because git add skips an ignored path without saying so
+    and git status reports the tree clean.
+
+    Continuous integration found that; this suite could not, because the test
+    above asks the filesystem and the filesystem had the file. The image is
+    built from a checkout, so a path the repository does not carry is a path
+    the image does not carry either.
+
+    Skipped where there is no repository to ask, which is the case inside the
+    image: it is built from a checkout that has already resolved this.
+    """
+    import shutil
+    import subprocess
+
+    if shutil.which("git") is None:
+        pytest.skip("no git to ask")
+
+    probe = subprocess.run(
+        ["git", "rev-parse", "--is-inside-work-tree"],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+    )
+    if probe.returncode != 0 or probe.stdout.strip() != "true":
+        pytest.skip("no repository to ask")
+
+    listed = subprocess.run(
+        ["git", "ls-files", "-z", "--"] + list(NEEDED_BY_TESTS),
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    tracked = set(listed.stdout.split("\0")) - {""}
+
+    for path in NEEDED_BY_TESTS:
+        # A directory in the list is carried by the files under it, so it is
+        # satisfied by any one of them rather than by an entry of its own.
+        held = path in tracked or any(t.startswith(path + "/") for t in tracked)
+        assert held, (
+            f"{path} exists but git does not track it."
+            " An ignore rule is swallowing it; add the exception and commit"
+            " the file, or the clone continuous integration builds will not"
+            " have it."
+        )
