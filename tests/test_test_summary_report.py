@@ -121,3 +121,44 @@ def test_the_generator_refuses_when_the_levels_do_not_account_for_the_suite(
     assert main() == 1
     assert "refusing to write" in capsys.readouterr().err
     assert DESTINATION.read_text(encoding="utf-8") == before
+
+
+def test_the_generator_refuses_to_describe_a_run_that_failed(monkeypatch, capsys):
+    """A committed report is a baseline, and a baseline is a run that passed.
+
+    The committed copy said FAILURES PRESENT for the whole of v0.4.0. It was
+    generated while three tests were failing, those were fixed, the suite went
+    green, and the stale verdict was committed with the fix: every other check
+    here reads counts and levels, and the outcome line is neither.
+
+    Nothing was wrong with the generator. It reported what it saw. What was
+    wrong was keeping the report of a broken run, in the directory whose
+    README says it holds the measurement that backs a release.
+
+    A test asserting the word instead would not work. The report's verdict
+    would then depend on a test that depends on the report's verdict, and
+    FAILURES PRESENT would be a state the generator could never write its way
+    out of. Refusing leaves the previous report in place, which is the state
+    worth returning to.
+    """
+    import make_test_summary
+
+    before = DESTINATION.read_text(encoding="utf-8")
+
+    def levels(level):
+        # The levels account for the whole suite, so the earlier refusal is
+        # not what stops this one.
+        return (8, {"tests/x.py": 8}) if level is None else (2, {"tests/x.py": 2})
+
+    monkeypatch.setattr(make_test_summary, "collect", levels)
+    monkeypatch.setattr(
+        make_test_summary,
+        "pytest",
+        lambda *args: "F.......\n2 failed, 6 passed in 30.00s\n"
+        "TOTAL                               1341     22    98%\n"
+        "2 failed, 6 passed in 30.00s\n",
+    )
+
+    assert main() == 1
+    assert "refusing to write" in capsys.readouterr().err
+    assert DESTINATION.read_text(encoding="utf-8") == before
