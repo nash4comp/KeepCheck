@@ -1,6 +1,6 @@
 # KeepCheck Architecture Specification
 
-Version 0.4, December 2026. This document is the source of truth for module
+Version 0.5, December 2026. This document is the source of truth for module
 identifiers, requirement identifiers, trust boundary names, and the acceptance
 thresholds used across the project. Diagrams are in `../design/`. Changes are recorded in section 9.
 
@@ -63,6 +63,7 @@ inside the pipeline.
 | FR-11 | The dashboard presents metrics and cost on one screen                                                                   |
 | FR-12 | The orchestrator enforces per-run token and iteration ceilings and aborts on breach                                     |
 | FR-13 | A claim is promoted to a fact only on corroboration by two independent sessions or an affirmed readback                 |
+| FR-14 | Every test declares exactly one test level, and the four levels together account for the whole suite                   |
 
 ## 5. Non-functional requirements
 
@@ -131,11 +132,24 @@ detect.
 | 0.2 | FR-13 added: promotion from claim to fact | None |
 | 0.3 | Section 10 added: H1, H2 and H3 registered as acceptance criteria | None |
 | 0.4 | Section 6: the absence of a provider call recorded as a decision | None |
+| 0.5 | FR-14 added: the test suite declares its own levels | None |
 
 FR-13 was promised in the Unit 2 proposal and the Unit 3 design but carried no
 identifier, so the code implementing it would have cited a requirement this
 document did not hold. The addition is additive: FR-01 to FR-12 are unchanged,
 no interface is altered, and every figure measured under version 0.1 stands.
+
+FR-14 repeats that error and was found the same way, by reading this document
+against the code rather than by a test. Twenty-nine files under tests/ and
+tools/ cited FR-14 while this document held FR-01 to FR-13, and the traceability
+check did not object because it read only src/. The check now reads tests/ and
+tools/ as well, so the directory where the defect actually occurred is covered.
+
+It is registered as a functional requirement rather than a non-functional one
+because this project's deliverable is a measurement, and Section 10 is answered
+by tests. A requirement that every test states which level it belongs to is a
+requirement on how the system reports its own verification, in the same sense
+that FR-08 is a requirement on how it reports its metrics.
 
 The transcript contract was deliberately not reopened to carry it. Whether an
 agent read a statement back and the caller affirmed it is recorded by the

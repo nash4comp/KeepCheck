@@ -25,7 +25,10 @@ import pytest
 # Test level: the subject is agreement between the code and the architecture document (FR-14).
 pytestmark = pytest.mark.system
 
-SOURCE = "src"
+# Every tree whose files cite these identifiers. src/ alone was not enough:
+# FR-14 was cited by twenty-nine files under tests/ and tools/ while the
+# document held FR-01 to FR-13, and this check read none of them.
+SOURCES = ("src", "tests", "tools")
 SPEC = ("docs", "architecture.md")
 
 # Identifiers that name something other than a requirement of this system.
@@ -53,10 +56,11 @@ def declared(spec) -> dict[str, set[str]]:
 def cited(repo_root, pattern: str) -> dict[str, set[str]]:
     """Every identifier matching pattern in the source tree, by file."""
     found: dict[str, set[str]] = {}
-    for path in sorted((repo_root / SOURCE).rglob("*.py")):
-        hits = set(re.findall(pattern, path.read_text(encoding="utf-8")))
-        if hits:
-            found[str(path.relative_to(repo_root))] = hits
+    for tree in SOURCES:
+        for path in sorted((repo_root / tree).rglob("*.py")):
+            hits = set(re.findall(pattern, path.read_text(encoding="utf-8")))
+            if hits:
+                found[str(path.relative_to(repo_root))] = hits
     return found
 
 
